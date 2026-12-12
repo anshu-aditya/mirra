@@ -18,7 +18,7 @@
   <img alt="Status" src="https://img.shields.io/badge/status-hackathon%20prototype-ff6a4d">
   <img alt="Domain" src="https://img.shields.io/badge/domain-Smart%20System%20Automation-2f6fdb">
   <img alt="Pose model" src="https://img.shields.io/badge/pose-MediaPipe%20(on--device)-1f9e74">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-115%2F115%20passing-1f9e74">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-123%2F123%20passing-1f9e74">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
@@ -199,7 +199,7 @@ A two-way acrylic mirror with a 24" display behind it, a Raspberry Pi 5, Camera 
 - [x] Pose generator from brand brief + creator profile (rule-based)
 - [x] Save shots to iCloud Drive via the share sheet
 - [x] Recreate a photo: pose + look from a screenshot or image link
-- [x] End-to-end test suite (115 checks)
+- [x] End-to-end test suite (123 checks)
 - [ ] AI pose model trained on lookbook photos (replaces the rule-based generator)
 - [ ] "Photo-ready" check: framing, light, sharpness, expression
 - [ ] Physical prototype on Raspberry Pi 5 with two-way mirror
@@ -232,7 +232,7 @@ mirra/
 │   ├── 07-hardware.md
 │   ├── 08-roadmap.md
 │   ├── 09-demo-guide.md
-│   ├── 10-test-report.md     # 115/115 automated checks
+│   ├── 10-test-report.md     # 123/123 automated checks
 │   ├── sources.md            # Every number, with its source
 │   └── pitch/                # NABC (.docx) and pitch deck (.pdf)
 ├── index.html                # Redirects the Pages root to app/

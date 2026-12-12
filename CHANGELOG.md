@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 – 2026-12-12
+- Fix: wardrobe colour couldn't be changed, so every item was saved as beige. There's now a row of 20 named colour swatches plus a Custom picker, and the chosen colour name is shown.
+- New: typing a colour in the item name (e.g. "Navy blazer") picks that colour automatically.
+- New: tap any wardrobe item to edit its name, type or colour.
+- Fix: type label showed "Accessorie".
+- 8 new checks; suite is now 123/123.
+
 ## 0.4.0 – 2026-12-12
 - New: **Recreate a photo you like**. Upload a screenshot or paste an image link. Mirra reads the pose on the device, uses the photo as the reference, coaches you into it, and matches the outfit colours to your wardrobe (telling you what's missing). Half-body photos coach only the upper body.
 - Clear guidance for Instagram, Pinterest and TikTok links (use a screenshot) and for links that block apps.

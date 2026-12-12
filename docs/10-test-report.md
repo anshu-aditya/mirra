@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-**Result: 115 of 115 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode, a real photo of a person for Recreate.
+**Result: 123 of 123 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode, a real photo of a person for Recreate.
 
 Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 
@@ -125,7 +125,7 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Generator reads brief: luxury + sole | ✅ | Brief says luxury, elegant, minimal, so the mood is luxury. |
 | Generator adapts to profile (tall) | ✅ |  |
 
-## Stylist and wardrobe (10/10)
+## Stylist and wardrobe (18/18)
 
 | Check | Result | Detail |
 |---|:-:|---|
@@ -136,6 +136,14 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Stylist: grooming checklist 4 items | ✅ |  |
 | Stylist: checklist tickable | ✅ |  |
 | Wardrobe: add item | ✅ | 15→16 |
+| Wardrobe: colour swatch is saved | ✅ | #c8432e |
+| Wardrobe: colour word in the name picks the colour | ✅ | navy |
+| Wardrobe: name-detected colour saved | ✅ |  |
+| Wardrobe: custom colour picker saved | ✅ |  |
+| Wardrobe: type label reads "Accessory" | ✅ |  |
+| Wardrobe: tapping an item opens edit | ✅ |  |
+| Wardrobe: edit changes colour and name | ✅ |  |
+| Wardrobe: edit does not add a duplicate | ✅ | 15+4 → 19 |
 | Wardrobe: filter Shoes | ✅ |  |
 | Wardrobe: added item persists after reload | ✅ |  |
 | Wardrobe: delete item | ✅ |  |
@@ -167,6 +175,7 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 |---|---|---|---|---|
 | Camera stopped working after switching poses, while the screen still said "You · live" | Critical (demo blocker) | `stopLive()` stopped the stream, and starting the next pose never reconnected it | Starting any pose in Camera mode now reconnects the camera. Photo mode falls back to the demo person. | 4 checks: switching pose, switching product, leaving and returning to Shoot, stream stops when leaving |
 | Deleting the last photo, then refreshing, brought it back | Critical (privacy) | `saveShots()` skipped saving when the gallery was empty, so the old copy stayed in browser storage | Storage is cleared first, then the remaining shots are written | 3 checks: delete all, refresh, storage empty |
+| Wardrobe colour couldn't be changed, so every new item came out beige, and existing items couldn't be edited | High | The small colour field was easy to miss, and nothing else set the colour | 20 named swatches + Custom picker, colour taken from the item name, tap an item to edit it; "Accessorie" label fixed | 8 checks: swatch, name detection, custom picker, edit, no duplicates, label |
 | Pose generator gave the same pose for every vibe and level | Medium | Brief words outweighed the creator profile | Vibe carries more weight and is part of the variation | Generator checks report 5–7 distinct poses per product |
 
 Thanks to the reviewer who reported the first two at commit `000b73c`.
