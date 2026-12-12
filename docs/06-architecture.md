@@ -47,7 +47,7 @@ The **hackathon demo** in `app/` implements the Mirror UI, Pose Coach and Stylis
 ## Privacy
 
 - Camera frames are processed in the browser or on the Pi. They're never uploaded.
-- Only captured photos are stored, and only on the user's device.
+- Captured photos stay on the device until the user taps Save, which hands them to the system share sheet (e.g. iCloud Drive). Nothing is uploaded by Mirra.
 - The cloud only receives text: product type, pose IDs, brief IDs.
 
 ## Tech stack (demo)
@@ -57,5 +57,5 @@ The **hackathon demo** in `app/` implements the Mirror UI, Pose Coach and Stylis
 | UI | Plain HTML, CSS, JavaScript (one file, no build step) |
 | Pose | `@mediapipe/pose` 0.5 (lite model, WebAssembly) |
 | Rendering | Canvas 2D: mannequins, skeleton, score ring |
-| Storage | `localStorage` for wardrobe and shots |
+| Storage | `localStorage` for wardrobe and the last 8 shots; Save / Save all export photos via the iOS share sheet (Save to Files → iCloud Drive) or as downloads |
 | Hosting | GitHub Pages (HTTPS, required for the camera) |

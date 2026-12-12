@@ -218,6 +218,7 @@ label.f{font-size:13px;color:var(--mute)}
 <section class="view" id="v-gallery">
  <h2 style="font-size:clamp(26px,5vw,36px)">Shots</h2>
  <p class="mute" style="margin:6px 0 0">Photos Mirra took automatically when your pose matched.</p>
+ <div class="card" style="margin-top:14px"><div class="row"><button class="btn" id="saveAll">Save all to iCloud</button><span class="note" style="flex:1;min-width:180px">On iPhone: Save to Files → iCloud Drive → Mirra. The last 8 shots also stay on this device.</span></div><p class="note" id="galNote" style="margin:8px 0 0" role="status"></p></div>
  <div class="gal" id="gal"></div>
 </section>
 </div>
@@ -450,13 +451,27 @@ $('#mSplit').onclick=()=>{full=false;$('#stage').classList.remove('full');startL
 $('#mFull').onclick=()=>{full=true;$('#stage').classList.add('full');startLive()};
 function capture(){capturing=true;const cnt=$('#count');let n=3;cnt.style.display='flex';cnt.textContent=n;setScore(+$('#scoreT').textContent.replace('%',''),'Hold still…',1);
  const iv=setInterval(()=>{n--;if(n>0){cnt.textContent=n;return}clearInterval(iv);cnt.style.display='none';
-  const c=$('#cLive');const out=document.createElement('canvas');out.width=c.width;out.height=c.height;const ox=out.getContext('2d');
-  if(src==='cam'){const v=$('#vid'),cr=window._crop;ox.translate(out.width,0);ox.scale(-1,1);ox.drawImage(v,cr.sx,cr.sy,cr.sw,cr.sh,0,0,out.width,out.height)}else ox.drawImage(c,0,0);
-  const url=out.toDataURL('image/jpeg',.82);const shots=store.get('shots',[]);shots.unshift({url,pose:pose[0],prod,score:$('#scoreT').textContent,t:Date.now()});mem.unshift(shots[0]);store.set('shots',shots.slice(0,8));
+  const c=$('#cLive');const out=document.createElement('canvas');let ow=c.width,oh=c.height;
+  if(src==='cam'&&window._crop){const cr=window._crop,k=Math.min(1,1440/cr.sh);ow=Math.round(cr.sw*k);oh=Math.round(cr.sh*k)}
+  out.width=ow;out.height=oh;const ox=out.getContext('2d');
+  if(src==='cam'){const v=$('#vid'),cr=window._crop;ox.translate(ow,0);ox.scale(-1,1);ox.drawImage(v,cr.sx,cr.sy,cr.sw,cr.sh,0,0,ow,oh)}else ox.drawImage(c,0,0);
+  const url=out.toDataURL('image/jpeg',.85);const shot={url,pose:pose[0],prod,score:$('#scoreT').textContent,t:Date.now()};mem.unshift(shot);if(mem.length>8)mem.length=8;saveShots();
   const f=$('#flash');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,120);running=false;setScore(+$('#scoreT').textContent.replace('%',''),'Photo saved to Shots',1);updDeal()},800)}
 const mem=store.get('shots',[]);
+function saveShots(){for(let n=mem.length;n>0;n--){try{localStorage.setItem('mirra_shots',JSON.stringify(mem.slice(0,n)));return}catch(e){}}}
+function shotName(s){const d=new Date(s.t),z=x=>String(x).padStart(2,'0');return `Mirra_${s.pose.replace(/[^A-Za-z0-9]+/g,'-')}_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.jpg`}
+async function shotFile(s){const b=await (await fetch(s.url)).blob();return new File([b],shotName(s),{type:'image/jpeg'})}
+function galNote(t){$('#galNote').textContent=t}
+async function saveShots2(list){try{const files=await Promise.all(list.map(shotFile));
+  if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});galNote('Saved. Pick Save to Files → iCloud Drive → Mirra (iOS remembers the folder).');return}
+  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,300))}
+  galNote('Downloaded. On a Mac, move them into iCloud Drive → Mirra.')}
+ catch(e){if(e&&e.name==='AbortError')return;galNote('Saving is blocked in this viewer. Open anshu-aditya.github.io/mirra to save photos.')}}
 function renderGal(){const g=$('#gal');if(!mem.length){g.innerHTML='<div class="card empty" style="grid-column:1/-1"><p>No shots yet.</p><a class="btn" href="#shoot" style="text-decoration:none">Start a shoot</a></div>';return}
- g.innerHTML=mem.map(s=>`<figure><img src="${s.url}" alt="Shot: ${s.pose}"><figcaption>${s.pose}<br><span class="mute">${s.score} match · ${new Date(s.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></figcaption></figure>`).join('')}
+ g.innerHTML=mem.map((s,i)=>`<figure><img src="${s.url}" alt="Shot: ${s.pose}"><figcaption>${s.pose}<br><span class="mute">${s.score} match · ${new Date(s.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" data-save="${i}">Save</button><button class="btn ghost sm" data-delshot="${i}" aria-label="Delete shot">Delete</button></div></figcaption></figure>`).join('')}
+$('#gal').addEventListener('click',e=>{const sv=e.target.closest('[data-save]'),dl=e.target.closest('[data-delshot]');
+ if(sv)saveShots2([mem[+sv.dataset.save]]);if(dl){mem.splice(+dl.dataset.delshot,1);saveShots();renderGal();updDeal()}});
+$('#saveAll').addEventListener('click',()=>{if(mem.length)saveShots2(mem.slice());else galNote('No shots yet.')});
 function updDeal(){const n=Math.min(5,mem.filter(s=>s.prod==='sneakers').length);$('#dealBar').style.width=n*20+'%';$('#dealTxt').textContent=`${n} of 5 photos taken`}
 updDeal();
 
