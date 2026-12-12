@@ -2,16 +2,21 @@
 
 [← Back to README](../README.md)
 
-**Result: 136 of 136 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode, a real photo of a person for Recreate.
+**Result: 141 of 141 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode, a real photo of a person for Recreate.
 
 Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 
-## Mirror home and navigation (12/12)
+## Mirror home and navigation (17/17)
 
 | Check | Result | Detail |
 |---|:-:|---|
-| Home: clock shows time | ✅ | 12:28 PM |
-| Home: greeting | ✅ |  |
+| Home: clock shows time | ✅ | 02:02 PM |
+| Home: first visit greets without a name and asks for one | ✅ | Good afternoon |
+| Home: greeting uses the entered name | ✅ | Good afternoon, Priya |
+| Home: name remembered on this device | ✅ |  |
+| Home: "Change name" updates the greeting | ✅ |  |
+| Home: clearing the name removes it | ✅ |  |
+| Home: no hard-coded name left | ✅ |  |
 | Home: 4 calendar events | ✅ |  |
 | Home: 4-day forecast | ✅ |  |
 | Home: deal tracker starts at 0 | ✅ |  |

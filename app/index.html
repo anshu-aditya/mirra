@@ -56,6 +56,9 @@ nav a.on svg{color:var(--acc)}
 .mid{margin:46px 0 30px;text-align:center}
 .mid h1{font-size:clamp(28px,6vw,44px);font-weight:300}
 .mid p{color:var(--mute);margin:8px 0 18px}
+.nameF{margin:14px auto 4px;max-width:420px}.nameF label{display:block;color:var(--mute);margin-bottom:8px}
+.nameF input{flex:1;min-width:0;background:#0d0f14;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px;min-height:44px}
+.linkBtn{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:8px;min-height:36px;margin-top:4px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .ev:first-of-type{border-top:0}
@@ -71,7 +74,9 @@ nav a.on svg{color:var(--acc)}
   <div class="wx"><div class="t" id="wxT">2°</div><div>Cloudy, light wind</div><div class="note">Chemnitz · sample data</div></div>
  </div>
  <div class="mid">
-  <h1 id="greet">Good evening, Anshu</h1>
+  <h1 id="greet">Good evening</h1>
+  <form class="nameF" id="nameF" hidden><label for="nameIn">What should Mirra call you?</label><div class="row" style="justify-content:center"><input id="nameIn" maxlength="30" autocomplete="given-name" placeholder="Your first name"><button class="btn sm">Save</button><button type="button" class="btn ghost sm" id="nameCancel" hidden>Cancel</button></div></form>
+  <button class="linkBtn" id="nameEdit" hidden>Not you? Change name</button>
   <p>You have a brand shoot today. Want to get ready?</p>
   <div class="row" style="justify-content:center"><a class="btn" href="#shoot" style="text-decoration:none">Start shoot</a><a class="btn ghost" href="#stylist" style="text-decoration:none">Style me</a></div>
  </div>
@@ -337,7 +342,12 @@ addEventListener('hashchange',route);
 /* ---------- home ---------- */
 function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  $('#date').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});
- const h=d.getHours();$('#greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Anshu'}
+ const h=d.getHours(),nm=store.get('name','');$('#greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(nm?', '+nm:'')}
+function nameUI(editing){const nm=store.get('name','');$('#nameF').hidden=!!nm&&!editing;$('#nameEdit').hidden=!nm||editing;$('#nameCancel').hidden=!nm;if(editing||!nm)$('#nameIn').value=nm}
+$('#nameF').addEventListener('submit',e=>{e.preventDefault();const v=$('#nameIn').value.trim().replace(/\s+/g,' ').slice(0,30);store.set('name',v);nameUI(false);tick()});
+$('#nameEdit').onclick=()=>{nameUI(true);$('#nameIn').focus()};
+$('#nameCancel').onclick=()=>nameUI(false);
+nameUI(false);
 tick();setInterval(tick,10000);
 const events=[['09:30','Embedded Systems lecture'],['13:00','Lunch with team'],['16:00','Sneaker brand shoot'],['19:30','Edit and send photos']];
 $('#events').innerHTML=events.map(e=>`<div class="ev"><time>${e[0]}</time><span>${e[1]}</span></div>`).join('');

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 – 2026-12-12
+- Personal greeting: on first visit Mirra asks "What should Mirra call you?" and greets each person by their own name. The name is stored only on that device, with "Not you? Change name" to switch or clear it. No name is hard-coded any more.
+- 5 new checks; suite is now 141/141.
+
 ## 0.5.0 – 2026-12-12
 - New: **photo editor** in Shots. 9 filters (Original, Warm, Cool, Vivid, B&W, Fade, Moody, Golden, Bright), 6 sliders (brightness, contrast, saturation, warmth, fade, vignette), Before/After toggle, Reset. Non-destructive: the original is always kept, and saved or exported files include the edit.
 - 13 new checks; suite is now 136/136.
