@@ -44,6 +44,17 @@ The **hackathon demo** in `app/` implements the Mirror UI, Pose Coach and Stylis
 7. At a score of 85 or more for 0.7 s, a 3-2-1 countdown starts and the frame is captured.
 8. Otherwise the joint with the largest weighted error becomes the tip, for example "Lift your right arm higher" or "Bend your left knee more".
 
+## Pose generator (new poses from a brand brief)
+
+1. **Read the brief.** Mood words in the brand description are counted into four moods: energetic (bold, urban, sport…), relaxed (cozy, calm, everyday…), luxury (premium, classic, minimal…) and playful (fun, bright, summer…). The creator's vibe adds extra weight to its mood.
+2. **Product first.** Each product has must-have moves: sneakers are carried by the legs (side step, heel pop, wide stance), watches by the wrist (dial forward, wrist up), sunglasses by a hand at the frame, hoodies and jackets by the arms.
+3. **Combine.** The pose uses the product's move, plus arm or leg moves that fit the mood, plus body lean and head tilt.
+4. **Fit the person.** Experience scales the angles (beginners get softer, easier poses; pros get bigger ones). Height and build adjust the stance and lean.
+5. **Brief details.** Words like "side" or "sole" change the move, for example lifting the heel to show the sole.
+6. **Explain.** Every pose comes with a name, a tip and the reasons it was chosen. "Another idea" makes a new variation.
+
+The result uses the same angle format as library poses, so live scoring, feedback and auto capture work on it unchanged. In the full product, an AI pose model trained on lookbook photos replaces these rules.
+
 ## Privacy
 
 - Camera frames are processed in the browser or on the Pi. They're never uploaded.

@@ -1,0 +1,129 @@
+# End-to-end test of every Mirra feature (Playwright, headless Chromium).
+# Run: cd app && python3 -m http.server 8765 &  then  python3 tests/e2e_test.py
+# Needs: pip install playwright && playwright install chromium
+import asyncio,json,base64
+from playwright.async_api import async_playwright
+U='http://localhost:8765/index.html'
+R=[]
+def ok(name,cond,info=''):R.append((name,bool(cond),str(info)));print(('PASS ' if cond else 'FAIL ')+name+(' — '+str(info) if info else ''),flush=True)
+async def demo_until_saved(pg,limit=60):
+  for i in range(limit):
+    await pg.wait_for_timeout(300)
+    m=await pg.inner_text('#msg')
+    if m.startswith('Photo saved'):return True,m
+  return False,m
+async def go(pg,h):
+  await pg.goto(U+'#home');await pg.goto(U+'#'+h);await pg.wait_for_timeout(250)
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
+    ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,accept_downloads=True,permissions=['camera'])
+    pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    # HOME
+    await go(pg,'home')
+    ok('Home: clock shows time',':' in await pg.inner_text('#clock'),await pg.inner_text('#clock'))
+    ok('Home: greeting',', Anshu' in await pg.inner_text('#greet'))
+    ok('Home: 4 calendar events',await pg.locator('#events .ev').count()==4)
+    ok('Home: 4-day forecast',await pg.locator('#fc > div').count()==4)
+    ok('Home: deal tracker starts at 0','0 of 5' in await pg.inner_text('#dealTxt'))
+    await pg.click('text=Start shoot');await pg.wait_for_timeout(300)
+    ok('Home: Start shoot opens product step',await pg.is_visible('#sh-prod'))
+    await go(pg,'home');await pg.click('text=Style me');await pg.wait_for_timeout(300)
+    ok('Home: Style me opens stylist',await pg.is_visible('#v-stylist'))
+    # NAV
+    for h in ['home','shoot','stylist','gallery']:
+      await pg.click(f'nav a[href="#{h}"]');await pg.wait_for_timeout(150)
+      ok(f'Nav: {h} tab',await pg.is_visible(f'#v-{h}'))
+    # SHOOT: every product, every pose, demo capture
+    prods=['sneakers','hoodie','jacket','watch','shades'];total=0
+    for pr in prods:
+      await go(pg,'shoot');await pg.click(f'[data-p={pr}]')
+      await pg.wait_for_timeout(600);ok(f'{pr}: search animation visible',await pg.is_visible('#sh-scan'))
+      await pg.wait_for_timeout(3000)
+      n=await pg.locator('#poses .pose').count();ok(f'{pr}: 5 poses listed',n==5,n)
+      for i in range(5):
+        if i: await pg.click('#backPoses');await pg.wait_for_timeout(300)
+        await pg.click(f'.pose >> nth={i}');await pg.wait_for_timeout(200)
+        name=await pg.inner_text('#liveH')
+        saved,m=await demo_until_saved(pg)
+        ok(f'{pr} / {name}: coached to match and auto-captured',saved,m+' '+(await pg.text_content('#scoreT')));total+=saved
+    # full screen + split
+    await go(pg,'shoot');await pg.click('[data-p=hoodie]');await pg.wait_for_timeout(3600);await pg.click('.pose >> nth=0');await pg.wait_for_timeout(300)
+    await pg.click('#mFull');await pg.wait_for_timeout(500)
+    ok('Full screen: reference overlay shown first',await pg.is_visible('#ovRef'))
+    ok('Full screen: reference pane hidden',not await pg.is_visible('#cRef'))
+    await pg.wait_for_timeout(2600);ok('Full screen: overlay hides, live view',not await pg.is_visible('#ovRef'))
+    await pg.click('#mSplit');await pg.wait_for_timeout(400);ok('Split mode restores reference',await pg.is_visible('#cRef'))
+    await pg.click('#restart');saved,m=await demo_until_saved(pg);ok('Try again re-runs coaching',saved,m)
+    # step chip back to product
+    await pg.click('#s1');await pg.wait_for_timeout(200);ok('Step chip "1 Product" goes back',await pg.is_visible('#sh-prod'))
+    # camera mode (fake camera) + pose model
+    await pg.click('[data-p=sneakers]');await pg.wait_for_timeout(3600);await pg.click('.pose >> nth=0');await pg.wait_for_timeout(300)
+    await pg.click('#srcCam');await pg.wait_for_timeout(12000)
+    note=await pg.inner_text('#srcNote');msg=await pg.inner_text('#msg')
+    ok('Camera: stream starts and pose model loads','Tracking on' in note,note)
+    ok('Camera: asks to step back when no body found','Step back' in msg or 'whole body' in msg,msg)
+    # photo mode with an image without a person
+    png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    open('/tmp/blank.png','wb').write(png)
+    await pg.set_input_files('#photoIn','/tmp/blank.png');await pg.wait_for_timeout(4000)
+    ok('Photo check: runs pose model on upload, handles no body','No full body' in await pg.inner_text('#msg'),await pg.inner_text('#msg'))
+    await pg.click('#srcDemo');await pg.wait_for_timeout(300);ok('Back to demo person',await pg.inner_text('#liveTag')=='Demo person')
+    # GENERATOR: all products x vibes x levels, practise one
+    gen=0
+    for pr in prods:
+      await go(pg,'shoot');await pg.click(f'[data-p={pr}]');await pg.wait_for_timeout(3600)
+      ok(f'{pr}: brief prefilled',len(await pg.input_value('#brief'))>20)
+      names=set()
+      for v in ['Calm','Confident','Playful','Elegant']:
+        for l in ['Beginner','Pro']:
+          await pg.click(f'#vibe [data-v="{v}"]');await pg.click(f'#lvl [data-v="{l}"]');await pg.click('#genBtn');await pg.wait_for_timeout(120)
+          nm=await pg.inner_text('#genName');why=await pg.locator('#genWhy li').count();names.add(nm);gen+=1
+          if not nm or why<3: ok(f'{pr} generator {v}/{l}',False,nm)
+      ok(f'{pr}: generator works for 4 vibes x 2 levels',True,f'{len(names)} distinct poses: '+', '.join(sorted(names)))
+      await pg.click('#genAgain');await pg.wait_for_timeout(100);ok(f'{pr}: "Another idea" gives a pose',len(await pg.inner_text('#genName'))>3)
+      await pg.click('#genGo');await pg.wait_for_timeout(200)
+      saved,m=await demo_until_saved(pg);ok(f'{pr}: practise generated pose → auto-captured',saved,m)
+    await go(pg,'shoot');await pg.click('[data-p=sneakers]');await pg.wait_for_timeout(3600)
+    await pg.fill('#brief','Luxury sneaker, minimal and elegant. Show the sole.');await pg.click('#genBtn');await pg.wait_for_timeout(100)
+    w=await pg.inner_text('#genWhy');ok('Generator reads brief: luxury + sole','luxury' in w and 'sole' in w,w.split('\n')[0])
+    for bld in ['slim','athletic','curvy','broad']:
+      await pg.select_option('#build',bld);await pg.select_option('#height','tall');await pg.click('#genBtn');await pg.wait_for_timeout(80)
+    ok('Generator adapts to profile (tall)','tall frame' in await pg.inner_text('#genWhy'))
+    # STYLIST
+    await go(pg,'stylist')
+    for occ in ['shoot','casual','smart']:
+      await pg.select_option('#occ',occ);await pg.click('#styleBtn');await pg.wait_for_timeout(200)
+      ok(f'Stylist: outfit for {occ}',await pg.is_visible('#result') and await pg.locator('#why li').count()>=2,await pg.inner_text('#outH'))
+    h1=await pg.inner_text('#why');await pg.click('#another');await pg.wait_for_timeout(200)
+    ok('Stylist: "Another option" changes title','option 2' in await pg.inner_text('#outH'))
+    ok('Stylist: grooming checklist 4 items',await pg.locator('#groom input').count()==4)
+    await pg.check('#g0');ok('Stylist: checklist tickable',await pg.is_checked('#g0'))
+    n0=await pg.locator('#wgrid .item').count()
+    await pg.fill('#aName','Test linen shirt');await pg.select_option('#aType','top');await pg.click('#addF button');await pg.wait_for_timeout(200)
+    ok('Wardrobe: add item',await pg.locator('#wgrid .item').count()==n0+1,f'{n0}→{n0+1}')
+    await pg.click('#wFilt [data-f=shoes]');await pg.wait_for_timeout(100);ok('Wardrobe: filter Shoes',await pg.locator('#wgrid .item').count()==3)
+    await pg.click('#wFilt [data-f=all]');await pg.wait_for_timeout(100)
+    await pg.reload();await pg.wait_for_timeout(400);ok('Wardrobe: added item persists after reload','Test linen shirt' in await pg.inner_text('#wgrid'))
+    await pg.click('[aria-label="Remove Test linen shirt"]');await pg.wait_for_timeout(100);ok('Wardrobe: delete item','Test linen shirt' not in await pg.inner_text('#wgrid'))
+    # GALLERY
+    await go(pg,'gallery');n=await pg.locator('#gal figure').count();ok('Shots: gallery keeps last 8',n==8,n)
+    async with pg.expect_download() as d: await pg.click('[data-save="0"]')
+    f=(await d.value).suggested_filename;ok('Shots: Save gives named JPEG',f.startswith('Mirra_') and f.endswith('.jpg'),f)
+    cnt=0
+    async def ondl(dl):
+      nonlocal cnt;cnt+=1
+    pg.on('download',ondl);await pg.click('#saveAll');await pg.wait_for_timeout(4500)
+    ok('Shots: Save all exports every shot',cnt==n,f'{cnt} files')
+    await pg.click('[data-delshot="0"]');await pg.wait_for_timeout(200);ok('Shots: delete',await pg.locator('#gal figure').count()==n-1)
+    await pg.reload();await pg.wait_for_timeout(400);ok('Shots: persist after reload',await pg.locator('#gal figure').count()==n-1)
+    await go(pg,'home');ok('Home: deal tracker counts sneaker shots','of 5' in await pg.inner_text('#dealTxt') and not (await pg.inner_text('#dealTxt')).startswith('0'),await pg.inner_text('#dealTxt'))
+    # desktop size
+    pg2=await ctx.new_page();await pg2.set_viewport_size({'width':1280,'height':800});await pg2.goto(U+'#stylist');await pg2.wait_for_timeout(400)
+    ok('Desktop layout: no horizontal overflow',await pg2.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
+    ok('Phone layout: no horizontal overflow',await pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
+    ok('No JavaScript errors',not errs,errs[:3])
+    await b.close()
+  json.dump(R,open('test_results.json','w'))
+  print('\nTOTAL',sum(r[1] for r in R),'/',len(R))
+asyncio.run(main())

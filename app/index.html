@@ -105,6 +105,13 @@ nav a.on svg{color:var(--acc)}
 .pose h3{font-size:16px;margin:10px 0 2px}
 .pose p{font-size:13px;color:var(--mute);margin:0}
 .pose .rk{font-size:12px;color:var(--acc)}
+.gen{margin-top:16px}
+.gen textarea{width:100%;background:#0d0f14;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px;margin-top:4px;resize:vertical}
+.gsel{margin-top:12px}.gsel .row{margin-top:6px}
+.genOut{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.genOut canvas{width:100%;aspect-ratio:3/4;border-radius:14px;background:#0d0f14;display:block}
+.genOut .rk{font-size:12px;color:var(--acc)}
+@media(max-width:560px){.genOut{grid-template-columns:1fr}.genOut canvas{max-width:260px;margin:0 auto}}
 .stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stage.full{grid-template-columns:1fr}
 .stage.full .pane.ref{display:none}
@@ -142,6 +149,23 @@ nav a.on svg{color:var(--acc)}
  <div class="top" style="margin:0"><h2 style="font-size:clamp(24px,5vw,32px)" id="posesH">Top 5 poses</h2><button class="btn ghost sm" id="backProd">Change product</button></div>
  <p class="mute" style="margin:6px 0 0">Ranked for your profile: 178 cm, slim build (sample).</p>
  <div class="poses" id="poses"></div>
+ <div class="card gen" id="gen">
+  <h3 style="font-size:22px">Create a new pose for me</h3>
+  <p class="mute" style="margin:6px 0 12px">Mirra designs an original pose from the brand brief and your profile.</p>
+  <label class="f" for="brief">Brand description</label>
+  <textarea id="brief" rows="3"></textarea>
+  <div class="gsel"><span class="f">Your vibe</span><div class="row" id="vibe"></div></div>
+  <div class="gsel"><span class="f">Experience</span><div class="row" id="lvl"></div></div>
+  <div class="gsel"><span class="f">Your profile</span><div class="row"><select id="build" class="chip" aria-label="Build"><option value="slim">Slim</option><option value="athletic">Athletic</option><option value="curvy">Curvy</option><option value="broad">Broad</option></select><select id="height" class="chip" aria-label="Height"><option value="short">Under 165 cm</option><option value="mid" selected>165–180 cm</option><option value="tall">Over 180 cm</option></select></div></div>
+  <button class="btn" id="genBtn" style="margin-top:14px">Create pose</button>
+  <div class="genOut" id="genOut" style="display:none">
+   <canvas id="cGen"></canvas>
+   <div><div class="rk">New pose · made for you</div><h3 id="genName" style="font-size:24px;margin:4px 0 6px"></h3><p id="genTip" style="margin:0 0 8px"></p>
+    <ul class="why" id="genWhy"></ul>
+    <div class="row" style="margin-top:10px"><button class="btn" id="genGo">Practise this pose</button><button class="btn ghost" id="genAgain">Another idea</button></div></div>
+  </div>
+  <p class="note" style="margin:12px 0 0">Demo: poses come from Mirra's built-in pose rules. The full version uses an AI pose model trained on lookbook photos.</p>
+ </div>
 </div>
 
 <div id="sh-live" style="display:none">
@@ -357,17 +381,83 @@ function setStep(n){[1,2,3,4].forEach(i=>$('#s'+i).classList.toggle('on',i===n))
  ['prod','scan','poses','live'].forEach((id,i)=>$('#sh-'+id).style.display=i+1===n?'block':'none')}
 $('#prods').addEventListener('click',e=>{const b=e.target.closest('.prod');if(!b)return;prod=b.dataset.p;scan()});
 let scanT=[];
-function scan(){setStep(2);scanT.forEach(clearTimeout);const name=PRODUCTS.find(p=>p[0]===prod)[1].toLowerCase();
+function scan(){setStep(2);delete $('#brief').dataset.user;scanT.forEach(clearTimeout);const name=PRODUCTS.find(p=>p[0]===prod)[1].toLowerCase();
  $('#scanH').textContent=`Finding the best poses for ${name}`;
  const steps=['Searching Pinterest and Instagram','Reading brand lookbooks','Ranking 120 photos by engagement','Matching poses to your body profile','Picked your top 5'];
  $('#scanList').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');$('#scanBar').style.width='0%';
  steps.forEach((s,i)=>scanT.push(setTimeout(()=>{$('#scanList').children[i].classList.add('done');$('#scanBar').style.width=((i+1)/steps.length*100)+'%'},450*(i+1))));
  scanT.push(setTimeout(showPoses,450*steps.length+400))}
-function showPoses(){setStep(3);const name=PRODUCTS.find(p=>p[0]===prod)[1];$('#posesH').textContent=`Top 5 poses for ${name.toLowerCase()}`;
+function showPoses(){setStep(3);if(!$('#brief').dataset.user){$('#brief').value=BRIEFS[prod]}$('#genOut').style.display='none';const name=PRODUCTS.find(p=>p[0]===prod)[1];$('#posesH').textContent=`Top 5 poses for ${name.toLowerCase()}`;
  $('#poses').innerHTML=POSES[prod].map((p,i)=>`<button class="pose" data-i="${i}"><canvas></canvas><div class="rk">#${i+1} match for you</div><h3>${p[0]}</h3><p>${p[2]}</p></button>`).join('');
  requestAnimationFrame(()=>document.querySelectorAll('#poses canvas').forEach((c,i)=>{const x=fitCanvas(c);drawRef(x,c.width,c.height,POSES[prod][i][1])}))}
 function drawRef(x,W,H,a){room(x,W,H);const k=fk(a,W,H*0.92);drawFigure(x,k,{col:REF,skin:'#c9ced8',top:'#e9ecf1',bottom:'#9aa1ae',shoes:'#e9ecf1',hair:'#3a3f4a',prod,long:prod==='hoodie'||prod==='jacket'})}
 $('#poses').addEventListener('click',e=>{const b=e.target.closest('.pose');if(!b)return;pose=POSES[prod][+b.dataset.i];startLive()});
+/* ---------- pose generator ---------- */
+const BRIEFS={sneakers:'Streetwear sneaker brand. Bold, urban and confident. Show the side of the shoe and the sole.',hoodie:'Cozy everyday hoodie, soft fabric, relaxed and calm mood. Show the fit and the hood.',jacket:'Premium jacket, minimal and elegant. Show the collar and the cut.',watch:'Classic watch, timeless and premium. The dial must be clearly visible.',shades:'Summer sunglasses, fun, bright and playful. Show the frame on the face.'};
+const VIBES=['Calm','Confident','Playful','Elegant'],LVLS=['Beginner','Some practice','Pro'];
+let vibe='Confident',lvl='Beginner',genSeed=0,genPose=null;
+function chips(id,list,cur,set){$(id).innerHTML=list.map(v=>`<button class="chip ${v===cur?'on':''}" data-v="${v}">${v}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;set(b.dataset.v);chips(id,list,b.dataset.v,set)}}
+chips('#vibe',VIBES,vibe,v=>vibe=v);chips('#lvl',LVLS,lvl,v=>lvl=v);
+const MOODS={energetic:['bold','energy','energetic','sport','active','dynamic','street','urban','run','power','strong','edgy'],relaxed:['calm','cozy','comfort','comfortable','chill','soft','everyday','relaxed','easy','lazy','home'],luxury:['premium','luxury','elegant','classic','timeless','minimal','refined','sleek','formal'],playful:['fun','playful','bright','colour','color','summer','youthful','happy','vibrant','party']};
+const VIBEMOOD={Calm:'relaxed',Confident:'energetic',Playful:'playful',Elegant:'luxury'};
+// building blocks: [label, angles patch, tip]
+const ARMS={energetic:[['arms crossed',{la:[22,-98],ra:[22,-98]},'Cross your arms, chin slightly up'],['hand on hip',{la:[48,-120],ra:[14,-10]},'One hand on the hip, the other loose'],['jacket grab',{la:[30,-70],ra:[30,-70]},'Grab the front edges, elbows out']],
+ relaxed:[['hands in pockets',{la:[14,-30],ra:[14,-30]},'Hands in the pockets, shoulders down'],['one hand in pocket',{la:[14,-30],ra:[8,6]},'One hand in the pocket, the other relaxed'],['arms loose',{la:[10,4],ra:[10,4]},'Let the arms hang loose and breathe out']],
+ luxury:[['hand on hip',{la:[46,-118],ra:[8,6]},'One hand on the hip, keep it light'],['cuff touch',{la:[24,-95],ra:[30,-75]},'Touch the cuff, as if adjusting it'],['collar touch',{la:[10,5],ra:[120,-155]},'One hand at the collar, slow and calm']],
+ playful:[['wave',{la:[95,175],ra:[10,6]},'Wave at the camera like you saw a friend'],['peace sign',{la:[10,6],ra:[70,170]},'Peace sign next to your face'],['both hands up',{la:[130,170],ra:[130,170]},'Both hands up, big smile']]};
+const LEGS={energetic:[['wide stance',{ll:[16,10],rl:[16,10]},'Feet wider than shoulders'],['step out',{rl:[26,10]},'Step one foot out to the side'],['stride',{ll:[-8,-4],rl:[20,24]},'Caught mid-stride']],
+ relaxed:[['crossed ankles',{ll:[-6,-14]},'Cross one ankle over the other'],['weight on one leg',{ll:[2,2],rl:[10,-6]},'Shift your weight to one leg'],['easy stand',{ll:[6,4],rl:[6,4]},'Stand easy, knees soft']],
+ luxury:[['soft knee',{ll:[4,3],rl:[-4,-12]},'Bend one knee slightly inwards'],['narrow stance',{ll:[3,2],rl:[3,2]},'Feet close together, stand tall'],['crossed ankles',{ll:[-6,-14]},'Cross the ankles, long legs']],
+ playful:[['kick',{rl:[40,8]},'Kick one foot out to the side'],['tip toe',{ll:[4,3],rl:[14,-18]},'Pop one heel up'],['jump stance',{ll:[18,-8],rl:[18,-8]},'Knees bent like you are about to jump']]};
+const FOCUS={sneakers:{legsFrom:'show',show:[['side step',{rl:[26,10]},'Step out so the side of the shoe faces the lens'],['heel pop',{rl:[30,-30]},'Lift the heel to show the sole'],['wide stance',{ll:[16,10],rl:[16,10]},'Wide stance so both shoes are in the shot']]},
+ watch:{arm:[['dial forward',{la:[18,-92]},'Forearm across the body, dial facing the lens'],['wrist up',{la:[40,-150]},'Wrist raised near the shoulder, dial out']]},
+ shades:{arm:[['frame touch',{ra:[25,-165]},'Two fingers on the frame'],['look over',{ra:[22,-160]},'Slide them down and look over the top']]},
+ hoodie:{arm:[['hood pull',{la:[140,-160],ra:[140,-160]},'Pull the hood with both hands'],['pocket',{la:[14,-30],ra:[14,-30]},'Hands in the front pocket']]},
+ jacket:{arm:[['collar',{la:[120,-155],ra:[120,-155]},'Hands at the collar'],['open front',{la:[22,-45],ra:[22,-45]},'Hold the front open to show the cut']]}};
+const NAMES={energetic:['Street','Power','Urban'],relaxed:['Easy','Soft','Sunday'],luxury:['Quiet','Classic','Gallery'],playful:['Fresh','Sunny','Bright']};
+function rnd(seed){let x=Math.sin(seed*9301+49297)*233280;return x-Math.floor(x)}
+function genCreate(){const text=$('#brief').value.toLowerCase();const why=[];
+ const score={energetic:0,relaxed:0,luxury:0,playful:0};const hits={};
+ for(const m in MOODS)for(const w of MOODS[m])if(new RegExp('\\b'+w+'\\b').test(text)){score[m]+=1;(hits[m]=hits[m]||[]).push(w)}
+ score[VIBEMOOD[vibe]]+=2.5;
+ const mood=Object.keys(score).sort((a,b)=>score[b]-score[a])[0];
+ const r=i=>rnd(genSeed*7+i+prod.length+VIBES.indexOf(vibe)*13+LVLS.indexOf(lvl)*29);const pick=(a,i)=>a[Math.floor(r(i)*a.length)%a.length];
+ let a=JSON.parse(JSON.stringify(BASE));const parts=[],tips=[];
+ const F=FOCUS[prod];
+ // arms
+ let arm=F.arm?pick(F.arm,1):pick(ARMS[mood],1);
+ if(F.arm&&r(5)>.6){const extra=pick(ARMS[mood],6);if(F.arm[0][1].la&&extra[1].ra&&!arm[1].ra)arm=[arm[0]+' + '+extra[0],{...arm[1],ra:extra[1].ra},arm[2]+'. Other hand: '+extra[2].charAt(0).toLowerCase()+extra[2].slice(1)]}
+ Object.assign(a,arm[1]);parts.push(arm[0]);tips.push(arm[2]);
+ // legs
+ const leg=F.legsFrom?pick(F.show,2):pick(LEGS[mood],2);Object.assign(a,JSON.parse(JSON.stringify(leg[1])));parts.push(leg[0]);tips.push(leg[2]);
+ // body
+ const lean={energetic:-4,relaxed:3,luxury:-2,playful:5}[mood];a.lean=lean*(r(3)>.5?1:-1);a.head={energetic:0,relaxed:8,luxury:-6,playful:12}[mood];
+ // experience: beginners get softer angles
+ const k={Beginner:.75,'Some practice':.9,Pro:1.1}[lvl];
+ for(const g of ['la','ra','ll','rl'])a[g]=[BASE[g][0]+(a[g][0]-BASE[g][0])*k,BASE[g][1]+(a[g][1]-BASE[g][1])*k];a.lean*=k;
+ // profile
+ const b=$('#build').value,h=$('#height').value;
+ if(h==='short'&&!F.legsFrom){a.ll=[a.ll[0]+4,a.ll[1]+3];a.rl=[a.rl[0]+4,a.rl[1]+3];why.push('Wider stance to add length to the frame for a shorter height.')}
+ if(h==='tall'){a.lean*=.6;why.push('Less lean, so a tall frame stays balanced in a vertical shot.')}
+ if(b==='broad'){why.push('Arms angled away from the torso to keep the shoulders open, not boxed in.')}
+ if(b==='curvy'){a.lean+=a.lean>=0?2:-2;why.push('A small lean and weight shift to give the body a natural S-line.')}
+ if(b==='athletic'&&mood==='energetic')why.push('Strong, square stance to match an athletic build.');
+ if(b==='slim'&&mood!=='playful')why.push('Arms away from the body to add width to a slim frame.');
+ // reasons
+ const words=Object.values(hits).flat();
+ why.unshift(words.length?`Brief says <b>${words.slice(0,4).join(', ')}</b>, so the mood is <b>${mood}</b>.`:`No mood words in the brief, so your vibe <b>${vibe}</b> sets the mood.`);
+ why.push({sneakers:'Legs carry the pose so the shoes are the hero.',watch:'The wrist is turned so the dial faces the lens.',shades:'A hand near the face draws the eye to the frame.',hoodie:'The arms show how the hoodie fits and moves.',jacket:'Hands frame the collar and the cut.'}[prod]);
+ if(/side|profile/.test(text)&&prod==='sneakers')why.push('You asked for the side of the shoe: the front foot is turned out.');
+ if(/sole/.test(text)&&prod==='sneakers'&&leg[0]!=='heel pop'){Object.assign(a,{rl:[30*k,-30*k]});tips[1]='Lift the heel to show the sole';parts[1]='heel pop';why.push('You asked for the sole: one heel is lifted.')}
+ why.push(lvl==='Beginner'?'Beginner level: softer angles that are easy to hold.':lvl==='Pro'?'Pro level: bigger angles and more attitude.':'Medium angles: natural but with some attitude.');
+ const nm=`${pick(NAMES[mood],4)} ${parts[F.legsFrom?1:0].split(' + ')[0].replace(/\b\w/g,c=>c.toUpperCase())}`;
+ genPose=[nm,a,tips.join('. ')+'.',F.legsFrom?'legs':'arms'];
+ $('#genName').textContent=nm;$('#genTip').textContent=genPose[2];$('#genWhy').innerHTML=why.map(w=>`<li>${w}</li>`).join('');
+ $('#genOut').style.display='grid';requestAnimationFrame(()=>{const c=$('#cGen');const x=fitCanvas(c);drawRef(x,c.width,c.height,a)})}
+$('#brief').addEventListener('input',()=>$('#brief').dataset.user=1);
+$('#genBtn').onclick=()=>{genSeed=0;genCreate()};
+$('#genAgain').onclick=()=>{genSeed++;genCreate()};
+$('#genGo').onclick=()=>{if(genPose){pose=genPose;startLive()}};
 $('#backProd').onclick=()=>setStep(1);$('#s1').onclick=()=>{stopLive();setStep(1)};$('#s1').style.cursor='pointer';
 $('#backPoses').onclick=()=>{stopLive();showPoses()};
 
