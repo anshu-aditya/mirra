@@ -274,6 +274,22 @@ label.f{font-size:13px;color:var(--mute)}
 .gal figure{margin:0;background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .gal img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 .gal figcaption{padding:8px 10px;font-size:13px}
+.gal .edited{font-size:11px;color:var(--acc);margin-left:4px}
+.ed{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.ed[hidden]{display:none}
+.edBox{max-width:1000px;margin:0 auto}
+.edMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:720px){.edMain{grid-template-columns:1fr}}
+.edPrev{position:relative}
+.edPrev canvas{width:100%;max-height:70vh;object-fit:contain;display:block;border-radius:14px;background:#0d0f14}
+.edCmp{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6)}
+.presets{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 8px;scroll-snap-type:x mandatory}
+.presets button{flex:none;width:76px;background:none;border:0;padding:0;color:var(--ink);font-size:12px;scroll-snap-align:start}
+.presets canvas{width:76px;height:96px;border-radius:10px;display:block;margin-bottom:4px;border:2px solid transparent}
+.presets button.on canvas{border-color:var(--acc)}
+.sl{display:grid;grid-template-columns:92px 1fr 40px;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.sl input{width:100%;accent-color:var(--acc);min-height:32px}
+.sl output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 .empty{padding:40px 16px;text-align:center}
 </style>
 <section class="view" id="v-gallery">
@@ -284,6 +300,19 @@ label.f{font-size:13px;color:var(--mute)}
 </section>
 </div>
 
+<div id="ed" class="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edH">
+ <div class="edBox">
+  <div class="top" style="margin:0 0 10px"><h2 id="edH" style="font-size:22px">Edit photo</h2><button class="btn ghost sm" id="edClose">Cancel</button></div>
+  <div class="edMain">
+   <div class="edPrev"><canvas id="cEd"></canvas><button class="chip edCmp" id="edCmp" aria-pressed="false">Before</button></div>
+   <div class="edSide">
+    <div class="f">Filters</div><div class="presets" id="presets"></div>
+    <div class="f" style="margin-top:12px">Adjust</div><div id="sliders"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="edSave">Save edit</button><button class="btn ghost" id="edReset">Reset</button></div>
+   </div>
+  </div>
+ </div>
+</div>
 <nav id="nav">
  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2.5" width="14" height="19" rx="7"/><path d="M9 7l3-2"/></svg>Mirror</a>
  <a href="#shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M12 9l-5-3M12 9l5 3M12 14l-3 7M12 14l3 7"/></svg>Shoot</a>
@@ -299,7 +328,7 @@ const store={get(k,d){try{const v=localStorage.getItem('mirra_'+k);return v?JSON
 
 /* ---------- routing ---------- */
 const views=['home','shoot','stylist','gallery'];let prev='';
-function route(){const h=(location.hash||'#home').slice(1);const v=views.includes(h)?h:'home';
+function route(){const h=(location.hash||'#home').slice(1);if(window.closeEditor&&!document.querySelector('#ed').hidden)closeEditor();const v=views.includes(h)?h:'home';
  views.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  if(v!=='shoot')stopLive();else if(prev!=='shoot'){full=false;document.querySelector('#stage').classList.remove('full');setStep(1)}prev=v;if(v==='gallery')renderGal();window.scrollTo(0,0)}
@@ -648,7 +677,7 @@ const mem=store.get('shots',[]);
 function saveShots(){try{localStorage.removeItem('mirra_shots')}catch(e){}
  for(let n=mem.length;n>0;n--){try{localStorage.setItem('mirra_shots',JSON.stringify(mem.slice(0,n)));return}catch(e){}}}
 function shotName(s){const d=new Date(s.t),z=x=>String(x).padStart(2,'0');return `Mirra_${s.pose.replace(/[^A-Za-z0-9]+/g,'-')}_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.jpg`}
-async function shotFile(s){const b=await (await fetch(s.url)).blob();return new File([b],shotName(s),{type:'image/jpeg'})}
+async function shotFile(s){const u=fxActive(s.fx)?await renderFx(s.url,s.fx,0):s.url;const b=await (await fetch(u)).blob();return new File([b],shotName(s),{type:'image/jpeg'})}
 function galNote(t){$('#galNote').textContent=t}
 async function saveShots2(list){try{const files=await Promise.all(list.map(shotFile));
   if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});galNote('Saved. Pick Save to Files → iCloud Drive → Mirra (iOS remembers the folder).');return}
@@ -656,10 +685,56 @@ async function saveShots2(list){try{const files=await Promise.all(list.map(shotF
   galNote('Downloaded. On a Mac, move them into iCloud Drive → Mirra.')}
  catch(e){if(e&&e.name==='AbortError')return;galNote('Saving is blocked in this viewer. Open anshu-aditya.github.io/mirra to save photos.')}}
 function renderGal(){const g=$('#gal');if(!mem.length){g.innerHTML='<div class="card empty" style="grid-column:1/-1"><p>No shots yet.</p><a class="btn" href="#shoot" style="text-decoration:none">Start a shoot</a></div>';return}
- g.innerHTML=mem.map((s,i)=>`<figure><img src="${s.url}" alt="Shot: ${s.pose}"><figcaption>${s.pose}<br><span class="mute">${s.score} match · ${new Date(s.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" data-save="${i}">Save</button><button class="btn ghost sm" data-delshot="${i}" aria-label="Delete shot">Delete</button></div></figcaption></figure>`).join('')}
+ g.innerHTML=mem.map((s,i)=>`<figure><img src="${s.url}" data-gi="${i}" alt="Shot: ${s.pose}"><figcaption>${s.pose}${s.fx&&s.fx.name!=='Original'?`<span class="edited">· ${esc(s.fx.name)}</span>`:''}<br><span class="mute">${s.score} match · ${new Date(s.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><div class="row" style="margin-top:8px;gap:6px"><button class="btn ghost sm" data-editshot="${i}">Edit</button><button class="btn sm" data-save="${i}">Save</button><button class="btn ghost sm" data-delshot="${i}" aria-label="Delete shot">Delete</button></div></figcaption></figure>`).join('');
+ mem.forEach((s,i)=>{if(fxActive(s.fx))renderFx(s.url,s.fx,520).then(u=>{const im=document.querySelector(`#gal img[data-gi="${i}"]`);if(im&&mem[i]===s)im.src=u})})}
 $('#gal').addEventListener('click',e=>{const sv=e.target.closest('[data-save]'),dl=e.target.closest('[data-delshot]');
+ const ed=e.target.closest('[data-editshot]');if(ed)openEditor(+ed.dataset.editshot);
  if(sv)saveShots2([mem[+sv.dataset.save]]);if(dl){mem.splice(+dl.dataset.delshot,1);saveShots();renderGal();updDeal()}});
 $('#saveAll').addEventListener('click',()=>{if(mem.length)saveShots2(mem.slice());else galNote('No shots yet.')});
+
+/* ---------- photo editor ---------- */
+const FXKEYS=[['b','Brightness',-100,100],['c','Contrast',-100,100],['s','Saturation',-100,100],['w','Warmth',-100,100],['f','Fade',0,100],['v','Vignette',0,100]];
+const PRESETS=[['Original',{}],['Warm',{w:28,s:10}],['Cool',{w:-28,c:6}],['Vivid',{s:38,c:16}],['B&W',{s:-100,c:18}],['Fade',{f:32,c:-12,s:-18}],['Moody',{b:-10,c:22,s:-22,v:45}],['Golden',{w:38,b:6,f:12}],['Bright',{b:18,c:-6,s:8}]];
+const fxActive=fx=>fx&&FXKEYS.some(([k])=>fx[k]);
+function applyFx(d,W,H,fx){const b=(fx.b||0)*1.1,c=(fx.c||0)/100,sa=(fx.s||0)/100,w=(fx.w||0)*.35,f=(fx.f||0)/100,v=(fx.v||0)/100;
+ const cf=c>=0?1+c*1.2:1+c*.8,cx=W/2,cy=H/2,maxr=Math.hypot(cx,cy);
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){let r=d[i],g=d[i+1],bl=d[i+2];
+  r+=b;g+=b;bl+=b;r=(r-128)*cf+128;g=(g-128)*cf+128;bl=(bl-128)*cf+128;
+  const l=.299*r+.587*g+.114*bl;r=l+(r-l)*(1+sa);g=l+(g-l)*(1+sa);bl=l+(bl-l)*(1+sa);
+  r+=w;g+=w*.25;bl-=w;
+  if(f){r=r*(1-f*.35)+f*60;g=g*(1-f*.35)+f*58;bl=bl*(1-f*.35)+f*62}
+  if(v){const dd=Math.hypot(x-cx,y-cy)/maxr;const k=1-v*Math.max(0,dd-.45)*1.4;r*=k;g*=k;bl*=k}
+  d[i]=r<0?0:r>255?255:r;d[i+1]=g<0?0:g>255?255:g;d[i+2]=bl<0?0:bl>255?255:bl}}
+const imgCache=new Map();
+function getImg(u){if(!imgCache.has(u))imgCache.set(u,new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u}));return imgCache.get(u)}
+async function renderFx(url,fx,maxSide){const img=await getImg(url);let W=img.naturalWidth,H=img.naturalHeight;if(maxSide&&Math.max(W,H)>maxSide){const k=maxSide/Math.max(W,H);W=Math.round(W*k);H=Math.round(H*k)}
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);
+ if(fxActive(fx)){const id=x.getImageData(0,0,W,H);applyFx(id.data,W,H,fx);x.putImageData(id,0,0)}return c.toDataURL('image/jpeg',.9)}
+let edIdx=-1,edFx=null,edBase=null,edBefore=false,edRaf=0;
+$('#sliders').innerHTML=FXKEYS.map(([k,l,mn,mx])=>`<label class="sl"><span>${l}</span><input type="range" id="fx_${k}" min="${mn}" max="${mx}" step="1" value="0"><output id="fo_${k}">0</output></label>`).join('');
+function edDraw(){cancelAnimationFrame(edRaf);edRaf=requestAnimationFrame(()=>{if(!edBase)return;const c=$('#cEd');c.width=edBase.width;c.height=edBase.height;const x=c.getContext('2d',{willReadFrequently:true});
+ const id=new ImageData(new Uint8ClampedArray(edBase.data),edBase.width,edBase.height);if(!edBefore)applyFx(id.data,id.width,id.height,edFx);x.putImageData(id,0,0)})}
+function edSync(){for(const [k] of FXKEYS){$('#fx_'+k).value=edFx[k]||0;$('#fo_'+k).textContent=edFx[k]||0}
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===edFx.name))}
+async function openEditor(i){edIdx=i;const s=mem[i];edFx=Object.assign({name:'Original'},s.fx||{});edBefore=false;$('#edCmp').setAttribute('aria-pressed','false');$('#edCmp').textContent='Before';
+ $('#ed').hidden=false;document.body.style.overflow='hidden';
+ const img=await getImg(s.url);const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));const W=Math.round(img.naturalWidth*k),H=Math.round(img.naturalHeight*k);
+ const t=document.createElement('canvas');t.width=W;t.height=H;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(img,0,0,W,H);edBase=tx.getImageData(0,0,W,H);
+ // preset thumbnails
+ const tw=76,th=96;$('#presets').innerHTML=PRESETS.map(([n])=>`<button data-p="${n}"><canvas width="${tw*2}" height="${th*2}"></canvas>${n}</button>`).join('');
+ const ir=W/H,cr=tw/th;let sw=W,sh=H,sx=0,sy=0;if(ir>cr){sw=H*cr;sx=(W-sw)/2}else{sh=W/cr;sy=(H-sh)/2}
+ document.querySelectorAll('#presets canvas').forEach((cv,j)=>{const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(t,sx,sy,sw,sh,0,0,cv.width,cv.height);const id=x.getImageData(0,0,cv.width,cv.height);applyFx(id.data,cv.width,cv.height,PRESETS[j][1]);x.putImageData(id,0,0)});
+ edSync();edDraw()}
+window.closeEditor=closeEditor;function closeEditor(){$('#ed').hidden=true;document.body.style.overflow='';edIdx=-1;edBase=null}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRESETS.find(p=>p[0]===b.dataset.p);edFx=Object.assign({name:p[0]},p[1]);edSync();edDraw()});
+$('#sliders').addEventListener('input',e=>{const k=e.target.id.replace('fx_','');edFx[k]=+e.target.value;$('#fo_'+k).textContent=e.target.value;
+ const match=PRESETS.find(([n,p])=>FXKEYS.every(([q])=>(p[q]||0)===(edFx[q]||0)));edFx.name=match?match[0]:'Custom edit';edSync();edDraw()});
+$('#edCmp').addEventListener('click',()=>{edBefore=!edBefore;$('#edCmp').setAttribute('aria-pressed',String(edBefore));$('#edCmp').textContent=edBefore?'After':'Before';edDraw()});
+$('#edReset').onclick=()=>{edFx={name:'Original'};edSync();edDraw()};
+$('#edClose').onclick=closeEditor;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ed').hidden)closeEditor()});
+$('#edSave').onclick=()=>{if(edIdx<0)return;const s=mem[edIdx];if(fxActive(edFx)){s.fx={...edFx}}else delete s.fx;saveShots();closeEditor();renderGal();galNote(s.fx?`Saved "${s.fx.name}". The original is kept, so you can edit it again any time.`:'Back to the original photo.')};
+
 function updDeal(){const n=Math.min(5,mem.filter(s=>s.prod==='sneakers').length);$('#dealBar').style.width=n*20+'%';$('#dealTxt').textContent=`${n} of 5 photos taken`}
 updDeal();
 

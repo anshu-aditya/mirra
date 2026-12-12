@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-**Result: 123 of 123 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode, a real photo of a person for Recreate.
+**Result: 136 of 136 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode, a real photo of a person for Recreate.
 
 Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 
@@ -147,6 +147,24 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Wardrobe: filter Shoes | ✅ |  |
 | Wardrobe: added item persists after reload | ✅ |  |
 | Wardrobe: delete item | ✅ |  |
+
+## Photo editor (13/13)
+
+| Check | Result | Detail |
+|---|:-:|---|
+| Editor: opens with preview | ✅ |  |
+| Editor: 9 filter presets with previews | ✅ |  |
+| Editor: 6 adjustment sliders | ✅ |  |
+| Editor: B&W preview is grey | ✅ | max channel diff 0 |
+| Editor: preset moves sliders | ✅ |  |
+| Editor: Before shows the original | ✅ | colour diff 136 |
+| Editor: slider makes a custom edit | ✅ |  |
+| Editor: Cancel keeps the photo unchanged | ✅ |  |
+| Editor: saved edit shows in gallery | ✅ |  |
+| Editor: saved/exported file has the filter applied | ✅ | 172x230, max channel diff 0 |
+| Editor: edit persists after reload | ✅ |  |
+| Editor: Reset returns to the original | ✅ |  |
+| Editor: closes when leaving Shots | ✅ |  |
 
 ## Shots, saving and deleting (8/8)
 

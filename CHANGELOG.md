@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 – 2026-12-12
+- New: **photo editor** in Shots. 9 filters (Original, Warm, Cool, Vivid, B&W, Fade, Moody, Golden, Bright), 6 sliders (brightness, contrast, saturation, warmth, fade, vignette), Before/After toggle, Reset. Non-destructive: the original is always kept, and saved or exported files include the edit.
+- 13 new checks; suite is now 136/136.
+
 ## 0.4.1 – 2026-12-12
 - Fix: wardrobe colour couldn't be changed, so every item was saved as beige. There's now a row of 20 named colour swatches plus a Custom picker, and the chosen colour name is shown.
 - New: typing a colour in the item name (e.g. "Navy blazer") picks that colour automatically.

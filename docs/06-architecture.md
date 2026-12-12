@@ -63,6 +63,13 @@ The result uses the same angle format as library poses, so live scoring, feedbac
 4. **Look.** Colours are sampled from the torso, thighs and feet regions found by the pose points (using the median, to ignore patterns and shadows), named (e.g. "beige"), and matched to the closest wardrobe items. Below 70% similarity, Mirra says what's missing.
 5. **Practise.** The original photo becomes the reference panel (with its skeleton), and live scoring, tips and auto capture work as usual.
 
+## Photo editor
+
+- **Non-destructive.** The original photo is kept, and the edit is stored as a small set of numbers (brightness, contrast, saturation, warmth, fade, vignette). Reset brings back the original at any time.
+- **Same result everywhere.** Filters are applied pixel by pixel in JavaScript (not CSS filters), so the preview, the gallery and the exported file look identical in Safari, Chrome and Firefox.
+- **Presets** are named sets of the same six values: Warm, Cool, Vivid, B&W, Fade, Moody, Golden, Bright. Moving a slider turns a preset into a "Custom edit".
+- **Export.** Save / Save all render the edit at full resolution before handing the file to the share sheet.
+
 ## Privacy
 
 - Camera frames and photos used for Recreate are processed in the browser or on the Pi. They're never uploaded.

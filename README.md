@@ -18,7 +18,7 @@
   <img alt="Status" src="https://img.shields.io/badge/status-hackathon%20prototype-ff6a4d">
   <img alt="Domain" src="https://img.shields.io/badge/domain-Smart%20System%20Automation-2f6fdb">
   <img alt="Pose model" src="https://img.shields.io/badge/pose-MediaPipe%20(on--device)-1f9e74">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-123%2F123%20passing-1f9e74">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-136%2F136%20passing-1f9e74">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
@@ -90,8 +90,9 @@ Weak photos mean fewer repeat deals. 96% of creators are not professionals, so t
 4. **Auto capture.** Hold a match of 85% or more and Mirra counts down and takes the photo.
 5. **Or create a brand-new pose.** Paste the brand description and choose your vibe, experience and body profile. Mirra designs an original pose around the product, explains why it fits, and coaches you into it.
 6. **Or recreate a photo you love.** Upload a screenshot or paste an image link. Mirra reads the pose from the photo, shows it as your reference, matches the outfit colours against your wardrobe (and says what's missing), and coaches you into the same pose.
-7. **Save to iCloud.** Save one shot or all of them through the iPhone share sheet (Save to Files → iCloud Drive → Mirra).
-8. **Style.** It builds outfits from your digital wardrobe around the product, the weather and the occasion, plus a grooming checklist.
+7. **Edit your photos.** 9 one-tap filters (Warm, Cool, Vivid, B&W, Fade, Moody, Golden, Bright) and sliders for brightness, contrast, saturation, warmth, fade and vignette, with a Before/After toggle. Edits never overwrite the original.
+8. **Save to iCloud.** Save one shot or all of them through the iPhone share sheet (Save to Files → iCloud Drive → Mirra).
+9. **Style.** It builds outfits from your digital wardrobe around the product, the weather and the occasion, plus a grooming checklist.
 
 → [Solution and alternatives in detail](docs/02-solution-and-alternatives.md)
 
@@ -199,7 +200,8 @@ A two-way acrylic mirror with a 24" display behind it, a Raspberry Pi 5, Camera 
 - [x] Pose generator from brand brief + creator profile (rule-based)
 - [x] Save shots to iCloud Drive via the share sheet
 - [x] Recreate a photo: pose + look from a screenshot or image link
-- [x] End-to-end test suite (123 checks)
+- [x] Photo editor: filters and adjustments, non-destructive
+- [x] End-to-end test suite (136 checks)
 - [ ] AI pose model trained on lookbook photos (replaces the rule-based generator)
 - [ ] "Photo-ready" check: framing, light, sharpness, expression
 - [ ] Physical prototype on Raspberry Pi 5 with two-way mirror
@@ -232,7 +234,7 @@ mirra/
 │   ├── 07-hardware.md
 │   ├── 08-roadmap.md
 │   ├── 09-demo-guide.md
-│   ├── 10-test-report.md     # 123/123 automated checks
+│   ├── 10-test-report.md     # 136/136 automated checks
 │   ├── sources.md            # Every number, with its source
 │   └── pitch/                # NABC (.docx) and pitch deck (.pdf)
 ├── index.html                # Redirects the Pages root to app/
