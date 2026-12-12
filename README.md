@@ -18,7 +18,7 @@
   <img alt="Status" src="https://img.shields.io/badge/status-hackathon%20prototype-ff6a4d">
   <img alt="Domain" src="https://img.shields.io/badge/domain-Smart%20System%20Automation-2f6fdb">
   <img alt="Pose model" src="https://img.shields.io/badge/pose-MediaPipe%20(on--device)-1f9e74">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-106%2F106%20passing-1f9e74">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-115%2F115%20passing-1f9e74">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
@@ -74,13 +74,13 @@ Weak photos mean fewer repeat deals. 96% of creators are not professionals, so t
 <td width="25%"><img src="assets/screenshots/home.jpg" alt="Mirror home screen"></td>
 <td width="25%"><img src="assets/screenshots/a_poses.jpg" alt="Top 5 poses for sneakers"></td>
 <td width="25%"><img src="assets/screenshots/gen_result.jpg" alt="Pose created from the brand brief"></td>
-<td width="25%"><img src="assets/screenshots/outfit.jpg" alt="Outfit from wardrobe"></td>
+<td width="25%"><img src="assets/screenshots/rc_live.jpg" alt="Recreate a photo"></td>
 </tr>
 <tr>
 <td><b>Mirror home</b><br>Clock, weather, calendar, brand-deal tracker</td>
 <td><b>Pose search</b><br>Top 5 poses for the exact product</td>
 <td><b>New pose for you</b><br>Created from the brand brief and your profile</td>
-<td><b>Stylist</b><br>Outfit from your own wardrobe, with reasons</td>
+<td><b>Recreate</b><br>Copy the pose and look from any photo</td>
 </tr>
 </table>
 
@@ -89,8 +89,9 @@ Weak photos mean fewer repeat deals. 96% of creators are not professionals, so t
 3. **Practise with live feedback.** The reference sits on one half of the mirror and you on the other (or full screen). Mirra tracks 33 body points, compares your joint angles with the reference and tells you the one thing to fix.
 4. **Auto capture.** Hold a match of 85% or more and Mirra counts down and takes the photo.
 5. **Or create a brand-new pose.** Paste the brand description and choose your vibe, experience and body profile. Mirra designs an original pose around the product, explains why it fits, and coaches you into it.
-6. **Save to iCloud.** Save one shot or all of them through the iPhone share sheet (Save to Files → iCloud Drive → Mirra).
-7. **Style.** It builds outfits from your digital wardrobe around the product, the weather and the occasion, plus a grooming checklist.
+6. **Or recreate a photo you love.** Upload a screenshot or paste an image link. Mirra reads the pose from the photo, shows it as your reference, matches the outfit colours against your wardrobe (and says what's missing), and coaches you into the same pose.
+7. **Save to iCloud.** Save one shot or all of them through the iPhone share sheet (Save to Files → iCloud Drive → Mirra).
+8. **Style.** It builds outfits from your digital wardrobe around the product, the weather and the occasion, plus a grooming checklist.
 
 → [Solution and alternatives in detail](docs/02-solution-and-alternatives.md)
 
@@ -197,7 +198,8 @@ A two-way acrylic mirror with a 24" display behind it, a Raspberry Pi 5, Camera 
 - [x] NABC, pitch deck, market and business analysis
 - [x] Pose generator from brand brief + creator profile (rule-based)
 - [x] Save shots to iCloud Drive via the share sheet
-- [x] End-to-end test suite (106 checks)
+- [x] Recreate a photo: pose + look from a screenshot or image link
+- [x] End-to-end test suite (115 checks)
 - [ ] AI pose model trained on lookbook photos (replaces the rule-based generator)
 - [ ] "Photo-ready" check: framing, light, sharpness, expression
 - [ ] Physical prototype on Raspberry Pi 5 with two-way mirror
@@ -230,12 +232,13 @@ mirra/
 │   ├── 07-hardware.md
 │   ├── 08-roadmap.md
 │   ├── 09-demo-guide.md
-│   ├── 10-test-report.md     # 106/106 automated checks
+│   ├── 10-test-report.md     # 115/115 automated checks
 │   ├── sources.md            # Every number, with its source
 │   └── pitch/                # NABC (.docx) and pitch deck (.pdf)
 ├── index.html                # Redirects the Pages root to app/
 ├── scripts/make_charts.py    # Rebuilds every chart from the numbers
 ├── tests/e2e_test.py         # End-to-end test of every feature
+├── tests/fixtures/           # Test photo (NASA, public domain)
 └── .github/                  # Issue and PR templates
 ```
 

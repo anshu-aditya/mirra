@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 – 2026-12-12
+- New: **Recreate a photo you like**. Upload a screenshot or paste an image link. Mirra reads the pose on the device, uses the photo as the reference, coaches you into it, and matches the outfit colours to your wardrobe (telling you what's missing). Half-body photos coach only the upper body.
+- Clear guidance for Instagram, Pinterest and TikTok links (use a screenshot) and for links that block apps.
+- 9 new checks; suite is now 115/115.
+
 ## 0.3.1 – 2026-12-12
 - Fix (critical): camera now reconnects when you switch pose or product in Camera mode. Before, it stayed black while showing "You · live".
 - Fix (critical, privacy): deleting the last photo now also removes it from browser storage, so it no longer comes back after a refresh.

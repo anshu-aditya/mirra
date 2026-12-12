@@ -103,6 +103,29 @@ async def main():
     for bld in ['slim','athletic','curvy','broad']:
       await pg.select_option('#build',bld);await pg.select_option('#height','tall');await pg.click('#genBtn');await pg.wait_for_timeout(80)
     ok('Generator adapts to profile (tall)','tall frame' in await pg.inner_text('#genWhy'))
+    # RECREATE a photo (screenshot upload and image link)
+    import os
+    fx=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fixtures','astronaut.jpg')
+    await go(pg,'shoot');await pg.set_input_files('#rcFile',fx);await pg.wait_for_timeout(6000)
+    ok('Recreate: screenshot upload finds the pose',await pg.inner_text('#rcName')=='Pose found',await pg.inner_text('#rcDesc'))
+    ok('Recreate: notices legs are out of frame','upper body only' in await pg.inner_text('#rcVis'))
+    look=await pg.inner_text('#rcLook');ok('Recreate: reads outfit colour and matches wardrobe','Top:' in look and '%' in look,look.replace('\n',' / ')[:90])
+    await pg.click('#rcGo');await pg.wait_for_timeout(300)
+    ok('Recreate: practise opens live view with photo reference',await pg.inner_text('#liveH')=='Recreated pose')
+    saved,m=await demo_until_saved(pg);ok('Recreate: coached to match and auto-captured',saved,m)
+    await pg.click('#backPoses');await pg.wait_for_timeout(5000);ok('Recreate: "All poses" returns to the recreate screen',await pg.is_visible('#sh-recreate'))
+    await pg.click('#rcBack');await pg.fill('#rcLink','https://www.instagram.com/p/abc123/');await pg.click('#rcLinkF button');await pg.wait_for_timeout(300)
+    ok('Recreate: Instagram link explains to use a screenshot','screenshot' in await pg.inner_text('#rcMsg'))
+    async def img_route(route):await route.fulfill(path=fx,headers={'Access-Control-Allow-Origin':'*','Content-Type':'image/jpeg'})
+    await pg.route('https://images.mirra-test.example/look.jpg',img_route)
+    await pg.fill('#rcLink','https://images.mirra-test.example/look.jpg');await pg.click('#rcLinkF button');await pg.wait_for_timeout(6000)
+    ok('Recreate: direct image link works',await pg.inner_text('#rcName')=='Pose found')
+    # a real second server without CORS headers = a site that blocks apps from reading its images
+    import subprocess,sys
+    srv=subprocess.Popen([sys.executable,'-m','http.server','8767'],cwd=os.path.dirname(fx),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);await pg.wait_for_timeout(1200)
+    await pg.click('#rcBack');await pg.fill('#rcLink','http://localhost:8767/astronaut.jpg');await pg.click('#rcLinkF button');await pg.wait_for_timeout(2500)
+    srv.terminate()
+    ok('Recreate: blocked link gives a clear message',"Couldn't read" in await pg.inner_text('#rcMsg'))
     # STYLIST
     await go(pg,'stylist')
     for occ in ['shoot','casual','smart']:

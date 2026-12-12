@@ -55,9 +55,17 @@ The **hackathon demo** in `app/` implements the Mirror UI, Pose Coach and Stylis
 
 The result uses the same angle format as library poses, so live scoring, feedback and auto capture work on it unchanged. In the full product, an AI pose model trained on lookbook photos replaces these rules.
 
+## Recreate a photo
+
+1. **Input.** A screenshot from the phone, or a direct image link. Links to Instagram, Pinterest or TikTok posts are detected and the user is asked for a screenshot instead, because those sites block apps from reading their images. Any other link must allow cross-site reading (CORS), or a clear message explains why it can't be used.
+2. **Pose.** MediaPipe Pose runs on the image, on the device. The photo is shown un-mirrored, so left and right are swapped to match what the user sees, and the same angles are computed as for library poses.
+3. **Visibility.** If knees or ankles aren't clearly visible (a half-body photo), legs are left out of scoring and only the upper body is coached.
+4. **Look.** Colours are sampled from the torso, thighs and feet regions found by the pose points (using the median, to ignore patterns and shadows), named (e.g. "beige"), and matched to the closest wardrobe items. Below 70% similarity, Mirra says what's missing.
+5. **Practise.** The original photo becomes the reference panel (with its skeleton), and live scoring, tips and auto capture work as usual.
+
 ## Privacy
 
-- Camera frames are processed in the browser or on the Pi. They're never uploaded.
+- Camera frames and photos used for Recreate are processed in the browser or on the Pi. They're never uploaded.
 - Captured photos stay on the device until the user taps Save, which hands them to the system share sheet (e.g. iCloud Drive). Nothing is uploaded by Mirra.
 - The cloud only receives text: product type, pose IDs, brief IDs.
 

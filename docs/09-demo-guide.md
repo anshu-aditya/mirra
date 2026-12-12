@@ -15,6 +15,7 @@ Total time: about 3 minutes. Open the app on a phone or laptop before you start,
 | 7 | Tap **Full screen** | "Or it shows the pose first and then uses the whole mirror." |
 | 8 | Optional: tap **Camera** | Live tracking on yourself. Stand 2–3 m back. |
 | 8b | Back to poses → **Create a new pose for me** → **Create pose** | "It can also create a brand-new pose from the brand's description and my profile, and explain why." |
+| 8c | Shoot → **Recreate a photo you like** → **Upload screenshot** | "I saw a photo I love. Mirra reads the pose, tells me which of my clothes match the look and what I'm missing, and coaches me into it." |
 | 9 | **Shots** tab → **Save all to iCloud** | "All the photos, with match scores, ready to send." |
 | 10 | **Stylist** tab → **Style me** | "And it styles me from my own wardrobe, around the sneakers, for 2° weather." |
 
@@ -26,6 +27,7 @@ Total time: about 3 minutes. Open the app on a phone or laptop before you start,
 | ![](../assets/screenshots/a_poses.jpg) | ![](../assets/screenshots/a_early.jpg) | ![](../assets/screenshots/a_hold.jpg) |
 | ![](../assets/screenshots/full_ref.jpg) | ![](../assets/screenshots/full_live.jpg) | ![](../assets/screenshots/gallery.jpg) |
 | ![](../assets/screenshots/gen_brief.jpg) | ![](../assets/screenshots/gen_result.jpg) | ![](../assets/screenshots/a_saved.jpg) |
+| ![](../assets/screenshots/rc_input.jpg) | ![](../assets/screenshots/rc_result.jpg) | ![](../assets/screenshots/rc_live.jpg) |
 | ![](../assets/screenshots/outfit.jpg) | ![](../assets/screenshots/outfit_why.jpg) | ![](../assets/screenshots/wardrobe.jpg) |
 
 ## If something goes wrong

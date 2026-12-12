@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-**Result: 106 of 106 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode.
+**Result: 115 of 115 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode, a real photo of a person for Recreate.
 
 Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 
@@ -10,7 +10,7 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 
 | Check | Result | Detail |
 |---|:-:|---|
-| Home: clock shows time | ✅ | 12:04 PM |
+| Home: clock shows time | ✅ | 12:28 PM |
 | Home: greeting | ✅ |  |
 | Home: 4 calendar events | ✅ |  |
 | Home: 4-day forecast | ✅ |  |
@@ -44,10 +44,10 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | jacket: search animation visible | ✅ |  |
 | jacket: 5 poses listed | ✅ | 5 |
 | jacket / Collar pop: coached to match and auto-captured | ✅ | Photo saved to Shots 99% |
-| jacket / Over the shoulder: coached to match and auto-captured | ✅ | Photo saved to Shots 97% |
+| jacket / Over the shoulder: coached to match and auto-captured | ✅ | Photo saved to Shots 98% |
 | jacket / Open front: coached to match and auto-captured | ✅ | Photo saved to Shots 91% |
-| jacket / Wall lean: coached to match and auto-captured | ✅ | Photo saved to Shots 89% |
-| jacket / Zip up: coached to match and auto-captured | ✅ | Photo saved to Shots 93% |
+| jacket / Wall lean: coached to match and auto-captured | ✅ | Photo saved to Shots 90% |
+| jacket / Zip up: coached to match and auto-captured | ✅ | Photo saved to Shots 92% |
 | watch: search animation visible | ✅ |  |
 | watch: 5 poses listed | ✅ | 5 |
 | watch / Check the time: coached to match and auto-captured | ✅ | Photo saved to Shots 96% |
@@ -58,10 +58,10 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | shades: search animation visible | ✅ |  |
 | shades: 5 poses listed | ✅ | 5 |
 | shades / Lower the shades: coached to match and auto-captured | ✅ | Photo saved to Shots 94% |
-| shades / Hands on hips: coached to match and auto-captured | ✅ | Photo saved to Shots 90% |
+| shades / Hands on hips: coached to match and auto-captured | ✅ | Photo saved to Shots 89% |
 | shades / Peace sign: coached to match and auto-captured | ✅ | Photo saved to Shots 98% |
-| shades / Look up: coached to match and auto-captured | ✅ | Photo saved to Shots 86% |
-| shades / Side glance: coached to match and auto-captured | ✅ | Photo saved to Shots 89% |
+| shades / Look up: coached to match and auto-captured | ✅ | Photo saved to Shots 85% |
+| shades / Side glance: coached to match and auto-captured | ✅ | Photo saved to Shots 90% |
 
 ## Pose Coach: modes, camera and inputs (16/16)
 
@@ -83,6 +83,20 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Photo check: runs pose model on upload, handles no body | ✅ | No full body found in this photo |
 | Photo mode falls back to demo person on a new pose | ✅ |  |
 | Back to demo person | ✅ |  |
+
+## Recreate a photo (9/9)
+
+| Check | Result | Detail |
+|---|:-:|---|
+| Recreate: screenshot upload finds the pose | ✅ | Left arm relaxed down, right arm relaxed down, leaning to the right. |
+| Recreate: notices legs are out of frame | ✅ |  |
+| Recreate: reads outfit colour and matches wardrobe | ✅ | Top: red / Use your Puffer jacket (88% colour match) |
+| Recreate: practise opens live view with photo reference | ✅ |  |
+| Recreate: coached to match and auto-captured | ✅ | Photo saved to Shots |
+| Recreate: "All poses" returns to the recreate screen | ✅ |  |
+| Recreate: Instagram link explains to use a screenshot | ✅ |  |
+| Recreate: direct image link works | ✅ |  |
+| Recreate: blocked link gives a clear message | ✅ |  |
 
 ## Pose generator (22/22)
 
@@ -131,7 +145,7 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Check | Result | Detail |
 |---|:-:|---|
 | Shots: gallery keeps last 8 | ✅ | 8 |
-| Shots: Save gives named JPEG | ✅ | Mirra_Sunny-Frame-Touch_2026-12-12_120923.jpg |
+| Shots: Save gives named JPEG | ✅ | Mirra_Recreated-pose_2026-12-12_123403.jpg |
 | Shots: Save all exports every shot | ✅ | 8 files |
 | Shots: delete | ✅ |  |
 | Shots: persist after reload | ✅ |  |
@@ -160,5 +174,6 @@ Thanks to the reviewer who reported the first two at commit `000b73c`.
 ## What the automated test cannot cover
 
 - **Real pose accuracy on a person.** The camera test uses a fake video feed. It proves the camera starts, reconnects and stops correctly and that the pose model loads, but matching has to be tried by a real person.
+- **Recreate on full-body photos.** The test photo is half-body (the legs case is covered by the live tests). Try a few full-body screenshots on your phone.
 - **iOS share sheet.** Headless Chromium downloads files instead. On iPhone, Save opens the share sheet (Save to Files → iCloud Drive), which needs a manual check.
 - **Demo data.** Weather, calendar and body profile are sample values.
