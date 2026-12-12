@@ -178,7 +178,7 @@ flowchart LR
     F --> G[Joint angles<br/>arms, legs, lean]
     G --> H{Match ≥ 85%?}
     H -- no --> I[One spoken / on-screen tip] --> E
-    H -- yes --> J[3-2-1 countdown<br/>auto capture] --> K[Shots gallery<br/>→ phone → brand]
+    H -- yes --> J[3-2-1 countdown<br/>auto capture] --> K[Gallery<br/>→ phone → brand]
 ```
 
 - **Pose estimation:** MediaPipe Pose (lite model) runs in the browser. No camera image leaves the device.

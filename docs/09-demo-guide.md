@@ -16,7 +16,7 @@ Total time: about 3 minutes. Open the app on a phone or laptop before you start,
 | 8 | Optional: tap **Camera** | Live tracking on yourself. Stand 2–3 m back. |
 | 8b | Back to poses → **Create a new pose for me** → **Create pose** | "It can also create a brand-new pose from the brand's description and my profile, and explain why." |
 | 8c | Shoot → **Recreate a photo you like** → **Upload screenshot** | "I saw a photo I love. Mirra reads the pose, tells me which of my clothes match the look and what I'm missing, and coaches me into it." |
-| 9 | **Shots** tab → **Edit** → tap **Golden** → **Save edit** | "Quick edits before sending: filters and sliders, and the original is always kept." |
+| 9 | **Gallery** tab → **Edit** → tap **Golden** → **Save edit** | "Quick edits before sending: filters and sliders, and the original is always kept." |
 | 9b | **Save all to iCloud** | "All the photos, with match scores, ready to send." |
 | 10 | **Stylist** tab → **Style me** | "And it styles me from my own wardrobe, around the sneakers, for 2° weather." |
 

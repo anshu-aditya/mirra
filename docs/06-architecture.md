@@ -17,7 +17,7 @@ flowchart TB
     end
     subgraph Phone["Companion app"]
         WARD[Wardrobe capture] --> STY
-        GAL[Shots gallery] 
+        GAL[Gallery] 
     end
     subgraph Cloud["Cloud (no camera images)"]
         SEARCH[Pose search + ranking]
