@@ -92,7 +92,7 @@ Weak photos mean fewer repeat deals. 96% of creators are not professionals, so t
 
 ## ▶ Live demo
 
-**Open the app:** the GitHub Pages link of this repository (`https://<your-username>.github.io/mirra/`). It runs on phone, tablet and laptop.
+**Open the app:** the GitHub Pages link of this repository (https://anshu-aditya.github.io/mirra/). It runs on phone, tablet and laptop.
 
 | Mode | What it does |
 |---|---|
@@ -223,8 +223,9 @@ mirra/
 │   ├── 09-demo-guide.md
 │   ├── sources.md            # Every number, with its source
 │   └── pitch/                # NABC (.docx) and pitch deck (.pdf)
+├── index.html                # Redirects the Pages root to app/
 ├── scripts/make_charts.py    # Rebuilds every chart from the numbers
-└── .github/                  # Pages deployment, issue and PR templates
+└── .github/                  # Issue and PR templates
 ```
 
 ## 🚀 Run it yourself
