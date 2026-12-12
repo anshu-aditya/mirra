@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="703.922216pt" height="317.070516pt" viewBox="0 0 703.922216 317.070516" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-12T02:37:16.572803</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 317.070516 
+L 703.922216 317.070516 
+L 703.922216 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 162.207188 266.069656 
+L 664.407188 266.069656 
+L 664.407188 55.397656 
+L 162.207188 55.397656 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 162.207188 256.493656 
+L 230.381543 256.493656 
+L 230.381543 233.342887 
+L 162.207188 233.342887 
+z
+" clip-path="url(#p40ff7b15de)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 162.207188 214.401349 
+L 375.252049 214.401349 
+L 375.252049 191.250579 
+L 162.207188 191.250579 
+z
+" clip-path="url(#p40ff7b15de)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 162.207188 172.309041 
+L 476.448358 172.309041 
+L 476.448358 149.158272 
+L 162.207188 149.158272 
+z
+" clip-path="url(#p40ff7b15de)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 162.207188 130.216733 
+L 556.340181 130.216733 
+L 556.340181 107.065964 
+L 162.207188 107.065964 
+z
+" clip-path="url(#p40ff7b15de)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 162.207188 88.124425 
+L 640.492902 88.124425 
+L 640.492902 64.973656 
+L 162.207188 64.973656 
+z
+" clip-path="url(#p40ff7b15de)" style="fill: #2f6fdb"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m2a659f5dd7" d="M 0 0 
+L 0 3.5 
+" style="stroke: #6b7080; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2a659f5dd7" x="162.207188" y="266.069656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="162.207188" y="281.427078" transform="rotate(-0 162.207188 281.427078)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m2a659f5dd7" x="268.729618" y="266.069656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="268.729618" y="281.427078" transform="rotate(-0 268.729618 281.427078)">1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m2a659f5dd7" x="375.252049" y="266.069656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="375.252049" y="281.427078" transform="rotate(-0 375.252049 281.427078)">2</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m2a659f5dd7" x="481.77448" y="266.069656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="481.77448" y="281.427078" transform="rotate(-0 481.77448 281.427078)">3</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m2a659f5dd7" x="588.296911" y="266.069656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="588.296911" y="281.427078" transform="rotate(-0 588.296911 281.427078)">4</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="413.307188" y="296.427937" transform="rotate(-0 413.307188 296.427937)">US$ billion, 2025</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_6"/>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="158.707188" y="249.097412" transform="rotate(-0 158.707188 249.097412)">Future Market Insights</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="158.707188" y="207.005105" transform="rotate(-0 158.707188 207.005105)">Global Market Insights</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8"/>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="158.707188" y="164.912797" transform="rotate(-0 158.707188 164.912797)">Fortune Business Insights</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_9"/>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="158.707188" y="122.820059" transform="rotate(-0 158.707188 122.820059)">IMARC Group</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_10"/>
+     <g id="text_11">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="158.707188" y="80.728181" transform="rotate(-0 158.707188 80.728181)">Mordor Intelligence</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_8">
+    <path d="M 162.207188 266.069656 
+L 664.407188 266.069656 
+" style="fill: none; stroke: #e6e8ee; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="236.772889" y="247.776123" transform="rotate(-0 236.772889 247.776123)">$0.64B</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="381.643395" y="205.683816" transform="rotate(-0 381.643395 205.683816)">$2B</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="482.839704" y="163.591508" transform="rotate(-0 482.839704 163.591508)">$2.95B</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="562.731527" y="121.4992" transform="rotate(-0 562.731527 121.4992)">$3.7B</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="646.884248" y="79.406892" transform="rotate(-0 646.884248 79.406892)">$4.49B</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b7080" x="162.207188" y="48.024136" transform="rotate(-0 162.207188 48.024136)">Same market, five research firms. We plan on software revenue, not this number.</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="162.207188" y="29.397656" transform="rotate(-0 162.207188 29.397656)">Smart mirror market 2025: estimates range 7x</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p40ff7b15de">
+   <rect x="162.207188" y="55.397656" width="502.2" height="210.672"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,61 @@
+# 6. Architecture
+
+[← Back to README](../README.md)
+
+## System overview
+
+```mermaid
+flowchart TB
+    subgraph Mirror["Mirra Mirror (Raspberry Pi 5)"]
+        CAM[Camera Module 3 Wide] --> POSE[MediaPipe Pose<br/>on-device]
+        MIC[USB mic] --> VOICE[Voice commands]
+        POSE --> COACH[Pose Coach<br/>angles · score · tips]
+        COACH --> UI[Mirror UI<br/>display behind two-way mirror]
+        STY[Stylist engine] --> UI
+        INFO[Weather · calendar] --> UI
+        LED[LED strips] -.lighting.- CAM
+    end
+    subgraph Phone["Companion app"]
+        WARD[Wardrobe capture] --> STY
+        GAL[Shots gallery] 
+    end
+    subgraph Cloud["Cloud (no camera images)"]
+        SEARCH[Pose search + ranking]
+        BRIEF[Brand Briefs]
+    end
+    SEARCH --> COACH
+    BRIEF --> COACH
+    COACH -->|photos| GAL
+```
+
+The **hackathon demo** in `app/` implements the Mirror UI, Pose Coach and Stylist as one web app. Pose search uses a built-in library of 25 poses (5 products × 5 poses) in place of the cloud search.
+
+## Pose scoring
+
+1. MediaPipe Pose returns 33 landmarks per frame. Mirra uses 12 of them: shoulders, elbows, wrists, hips, knees and ankles.
+2. The view is mirrored, so the user's left is on the left of the screen.
+3. For each limb segment an angle from vertical is computed, with the sign pointing away from the body:
+   - upper arm (shoulder → elbow), forearm (elbow → wrist)
+   - thigh (hip → knee), shin (knee → ankle)
+   - torso lean (hip centre → shoulder centre)
+4. Each angle is compared with the reference pose: `d = wrap(user − reference)`.
+5. Weighted error: `E = Σ wᵢ·|dᵢ| / Σ wᵢ`. The weights are 1.4 for joints the product is about (legs for sneakers, arms for the others), 0.6–0.8 for the rest, and 0.8 for torso lean.
+6. **Score = clamp(100 − 1.45·E, 0, 100).**
+7. At a score of 85 or more for 0.7 s, a 3-2-1 countdown starts and the frame is captured.
+8. Otherwise the joint with the largest weighted error becomes the tip, for example "Lift your right arm higher" or "Bend your left knee more".
+
+## Privacy
+
+- Camera frames are processed in the browser or on the Pi. They're never uploaded.
+- Only captured photos are stored, and only on the user's device.
+- The cloud only receives text: product type, pose IDs, brief IDs.
+
+## Tech stack (demo)
+
+| Layer | Choice |
+|---|---|
+| UI | Plain HTML, CSS, JavaScript (one file, no build step) |
+| Pose | `@mediapipe/pose` 0.5 (lite model, WebAssembly) |
+| Rendering | Canvas 2D: mannequins, skeleton, score ring |
+| Storage | `localStorage` for wardrobe and shots |
+| Hosting | GitHub Pages (HTTPS, required for the camera) |

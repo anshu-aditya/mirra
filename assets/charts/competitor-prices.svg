@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="759.768125pt" height="305.983375pt" viewBox="0 0 759.768125 305.983375" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-12T02:37:16.759619</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 305.983375 
+L 759.768125 305.983375 
+L 759.768125 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 239.568125 254.981656 
+L 741.768125 254.981656 
+L 741.768125 55.397656 
+L 239.568125 55.397656 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M -230951.557461 245.909656 
+L 289.759235 245.909656 
+L 289.759235 223.977349 
+L -230951.557461 223.977349 
+z
+" clip-path="url(#p5643bda119)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="patch_4">
+    <path d="M -230951.557461 206.032733 
+L 360.238481 206.032733 
+L 360.238481 184.100425 
+L -230951.557461 184.100425 
+z
+" clip-path="url(#p5643bda119)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="patch_5">
+    <path d="M -230951.557461 166.15581 
+L 441.292456 166.15581 
+L 441.292456 144.223502 
+L -230951.557461 144.223502 
+z
+" clip-path="url(#p5643bda119)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="patch_6">
+    <path d="M -230951.557461 126.278887 
+L 461.445618 126.278887 
+L 461.445618 104.346579 
+L -230951.557461 104.346579 
+z
+" clip-path="url(#p5643bda119)" style="fill: #ff6a4d"/>
+   </g>
+   <g id="patch_7">
+    <path d="M -230951.557461 86.401964 
+L 631.657718 86.401964 
+L 631.657718 64.469656 
+L -230951.557461 64.469656 
+z
+" clip-path="url(#p5643bda119)" style="fill: #e6e8ee"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="mf0fffb5e55" d="M 0 0 
+L 0 3.5 
+" style="stroke: #6b7080; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mf0fffb5e55" x="290.766549" y="254.981656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="290.766549" y="270.339937" transform="rotate(-0 290.766549 270.339937)">$100</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#mf0fffb5e55" x="400.876956" y="254.981656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="400.876956" y="270.339937" transform="rotate(-0 400.876956 270.339937)">$300</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#mf0fffb5e55" x="521.547311" y="254.981656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="521.547311" y="270.339937" transform="rotate(-0 521.547311 270.339937)">$1,000</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mf0fffb5e55" x="631.657718" y="254.981656" style="fill: #6b7080; stroke: #6b7080; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="631.657718" y="270.339937" transform="rotate(-0 631.657718 270.339937)">$3,000</text>
+     </g>
+    </g>
+    <g id="text_5">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7080" x="490.668125" y="285.340797" transform="rotate(-0 490.668125 285.340797)">US$, log scale</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5"/>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="236.068125" y="239.122643" transform="rotate(-0 236.068125 239.122643)">HiMirror Slide (beauty)</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6"/>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="236.068125" y="199.24572" transform="rotate(-0 236.068125 199.24572)">Amazon Echo Look (discontinued 2020)</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_7"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="236.068125" y="159.368797" transform="rotate(-0 236.068125 159.368797)">CareOS Themis (announced)</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_8"/>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="236.068125" y="119.491874" transform="rotate(-0 236.068125 119.491874)">Mirra Mirror (planned)</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_9"/>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b7080" x="236.068125" y="79.614951" transform="rotate(-0 236.068125 79.614951)">CareOS Poseidon (low end)</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_8">
+    <path d="M 239.568125 254.981656 
+L 741.768125 254.981656 
+" style="fill: none; stroke: #e6e8ee; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="316.288526" y="237.801354" transform="rotate(-0 316.288526 237.801354)">$99</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="374.246374" y="197.924431" transform="rotate(-0 374.246374 197.924431)">$200</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="447.774897" y="158.047508" transform="rotate(-0 447.774897 158.047508)">$449</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="466.778089" y="118.170585" transform="rotate(-0 466.778089 118.170585)">$549</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="632.655008" y="78.293662" transform="rotate(-0 632.655008 78.293662)">$3,000</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b7080" x="239.568125" y="48.412216" transform="rotate(-0 239.568125 48.412216)">Launch or list prices from press coverage; Themis shown at the middle of its $399-499 range.</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="239.568125" y="29.397656" transform="rotate(-0 239.568125 29.397656)">Where Mirra sits on price</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p5643bda119">
+   <rect x="239.568125" y="55.397656" width="502.2" height="199.584"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirra smart mirror</title>
+<meta name="claude:search" content="Mirra is a demo smart mirror app for solo content creators. It shows a mirror home screen with clock, weather and calendar, a pose coach that puts a reference pose beside a live view and gives posture feedback before taking the photo, and a wardrobe stylist that builds outfits. Dark glass look with coral accents, like a smart mirror or a posing coach app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080b;--glass:#12141a;--line:#262a33;--ink:#f3f1ee;--mute:#9a9ea8;--acc:#ff6a4d;--ok:#5fd39a;--ref:#dfe3ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:500}
+.mute{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:1100px;margin:0 auto;padding:16px 16px 96px;min-height:100%}
+.view{display:none}.view.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(7,8,11,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5}
+nav a{flex:1;max-width:150px;text-align:center;text-decoration:none;color:var(--mute);padding:8px 4px;border-radius:12px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+nav a svg{width:22px;height:22px}
+nav a.on{color:var(--ink);background:var(--glass)}
+nav a.on svg{color:var(--acc)}
+.btn{background:var(--acc);color:#140804;border:0;border-radius:999px;padding:12px 20px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 14px;min-height:38px;font-size:14px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;color:var(--ink)}
+.chip.on{background:var(--ink);color:#0b0b0d;border-color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.brand{font-weight:600;letter-spacing:.02em;font-size:18px}
+.brand b{color:var(--acc)}
+</style>
+<div id="app">
+<div class="top"><div class="brand">Mirra<b>.</b></div><div class="note" id="modeNote">Demo build</div></div>
+
+<!-- HOME -->
+<style>
+.mirror{position:relative;border-radius:28px;padding:22px;min-height:560px;background:radial-gradient(120% 80% at 50% 110%,#1b1f29 0%,#0b0d12 55%,#06070a 100%);border:1px solid #2b303b;box-shadow:inset 0 0 0 6px #0d0f14,inset 0 0 60px rgba(255,255,255,.03);overflow:hidden}
+.mirror::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.05) 45%,transparent 60%);pointer-events:none}
+.mtop{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.clock{font-size:clamp(56px,13vw,104px);font-weight:200;line-height:1;letter-spacing:-.02em}
+.date{color:var(--mute);margin-top:6px}
+.wx{text-align:right}
+.wx .t{font-size:44px;font-weight:300;line-height:1}
+.mid{margin:46px 0 30px;text-align:center}
+.mid h1{font-size:clamp(28px,6vw,44px);font-weight:300}
+.mid p{color:var(--mute);margin:8px 0 18px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev time{color:var(--acc);font-weight:500;width:52px;flex:none}
+.fc{display:flex;justify-content:space-between;text-align:center;font-size:14px}
+.fc div{flex:1}
+.fc b{display:block;font-weight:500;font-size:17px}
+</style>
+<section class="view" id="v-home">
+<div class="mirror">
+ <div class="mtop">
+  <div><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
+  <div class="wx"><div class="t" id="wxT">2°</div><div>Cloudy, light wind</div><div class="note">Chemnitz · sample data</div></div>
+ </div>
+ <div class="mid">
+  <h1 id="greet">Good evening, Anshu</h1>
+  <p>You have a brand shoot today. Want to get ready?</p>
+  <div class="row" style="justify-content:center"><a class="btn" href="#shoot" style="text-decoration:none">Start shoot</a><a class="btn ghost" href="#stylist" style="text-decoration:none">Style me</a></div>
+ </div>
+ <div class="mgrid">
+  <div class="card"><h3 style="font-size:16px;margin-bottom:8px">Today</h3><div id="events"></div></div>
+  <div class="card"><h3 style="font-size:16px;margin-bottom:12px">Next days</h3><div class="fc" id="fc"></div><p class="note" style="margin:12px 0 0">Sample weather and calendar for the demo</p></div>
+  <div class="card"><h3 style="font-size:16px;margin-bottom:8px">Brand deal</h3><p style="margin:0 0 4px">White sneakers · 5 photos</p><p class="note" style="margin:0 0 12px">Due Sunday, 18:00</p><div class="bar"><i id="dealBar" style="width:0%"></i></div><p class="note" id="dealTxt" style="margin:8px 0 0">0 of 5 photos taken</p></div>
+ </div>
+</div>
+</section>
+
+<!-- SHOOT -->
+<style>
+.steps{display:flex;gap:6px;margin:0 0 16px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.steps span{padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.steps span.on{color:var(--ink);border-color:var(--acc)}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px}
+.prod{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;min-height:120px;display:flex;flex-direction:column;justify-content:space-between}
+.prod svg{width:54px;height:54px;color:var(--acc)}
+.prod:hover{border-color:var(--acc)}
+.scan{margin-top:20px}
+.scan li{list-style:none;padding:8px 0;color:var(--mute);border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.scan li.done{color:var(--ink)}
+.scan li.done::after{content:"✓";color:var(--ok)}
+.scan ul{padding:0;margin:12px 0}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;margin-top:14px}
+.pose{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px;text-align:left}
+.pose canvas{width:100%;aspect-ratio:3/4;display:block;border-radius:12px;background:#0d0f14}
+.pose h3{font-size:16px;margin:10px 0 2px}
+.pose p{font-size:13px;color:var(--mute);margin:0}
+.pose .rk{font-size:12px;color:var(--acc)}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage.full{grid-template-columns:1fr}
+.stage.full .pane.ref{display:none}
+.pane{position:relative;border-radius:18px;overflow:hidden;background:#0d0f14;border:1px solid var(--line);aspect-ratio:3/4}
+.pane canvas,.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pane video{transform:scaleX(-1);opacity:0}
+.tag{position:absolute;left:10px;top:10px;font-size:12px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:99px;z-index:2}
+.score{position:absolute;right:10px;top:10px;z-index:2;width:64px;height:64px}
+.count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:110px;font-weight:200;z-index:3;background:rgba(0,0,0,.25)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none;transition:opacity .4s}
+.fb{margin-top:12px;display:flex;gap:12px;align-items:center;min-height:64px}
+.fb .msg{font-size:clamp(18px,3.4vw,24px);font-weight:500}
+.fb .dot{width:14px;height:14px;border-radius:50%;background:var(--acc);flex:none}
+.fb.good .dot{background:var(--ok)}
+.src{margin-top:12px}
+.overlayRef{position:absolute;inset:0;display:none;z-index:3;background:rgba(7,8,11,.9);align-items:center;justify-content:center;flex-direction:column;gap:8px}
+</style>
+<section class="view" id="v-shoot">
+<div class="steps"><span id="s1" class="on">1 Product</span><span id="s2">2 Find poses</span><span id="s3">3 Pick a pose</span><span id="s4">4 Practice and shoot</span></div>
+
+<div id="sh-prod">
+ <h2 style="font-size:clamp(26px,5vw,36px)">What did the brand send you?</h2>
+ <p class="mute" style="margin:6px 0 0">Mirra finds the best poses for that product and coaches you into them.</p>
+ <div class="prods" id="prods"></div>
+</div>
+
+<div id="sh-scan" style="display:none" class="scan">
+ <h2 style="font-size:clamp(24px,5vw,32px)" id="scanH">Finding the best poses</h2>
+ <ul id="scanList"></ul>
+ <div class="bar"><i id="scanBar"></i></div>
+ <p class="note">Demo: poses come from a built-in library. The full version pulls them from the web and brand lookbooks.</p>
+</div>
+
+<div id="sh-poses" style="display:none">
+ <div class="top" style="margin:0"><h2 style="font-size:clamp(24px,5vw,32px)" id="posesH">Top 5 poses</h2><button class="btn ghost sm" id="backProd">Change product</button></div>
+ <p class="mute" style="margin:6px 0 0">Ranked for your profile: 178 cm, slim build (sample).</p>
+ <div class="poses" id="poses"></div>
+</div>
+
+<div id="sh-live" style="display:none">
+ <div class="top" style="margin:0 0 10px;flex-wrap:wrap;gap:8px"><h2 style="font-size:22px" id="liveH">Pose</h2>
+  <div class="row"><button class="chip on" id="mSplit">Split</button><button class="chip" id="mFull">Full screen</button><button class="btn ghost sm" id="backPoses">All poses</button></div></div>
+ <div class="stage" id="stage">
+  <div class="pane ref"><span class="tag">Reference</span><canvas id="cRef"></canvas></div>
+  <div class="pane" id="livePane"><span class="tag" id="liveTag">You · demo</span><video id="vid" playsinline muted></video><canvas id="cLive"></canvas>
+   <svg class="score" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="rgba(0,0,0,.55)" stroke="#2a2e38" stroke-width="5"/><circle id="ring" cx="32" cy="32" r="27" fill="none" stroke="#ff6a4d" stroke-width="5" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="170" transform="rotate(-90 32 32)"/><text id="scoreT" x="32" y="37" text-anchor="middle" fill="#fff" font-size="16" font-family="Outfit">0%</text></svg>
+   <div class="count" id="count">3</div><div class="flash" id="flash"></div>
+   <div class="overlayRef" id="ovRef"><canvas id="cOv" style="position:relative;width:70%;height:auto;aspect-ratio:3/4"></canvas><div>Remember this pose</div></div>
+  </div>
+ </div>
+ <div class="fb" id="fb"><span class="dot"></span><span class="msg" id="msg">Get ready</span></div>
+ <div class="card src">
+  <div class="row"><button class="chip on" id="srcDemo">Demo person</button><button class="chip" id="srcCam">Camera</button><label class="chip" for="photoIn" id="srcPhoto">Check a photo</label><input type="file" id="photoIn" accept="image/*" hidden><button class="btn sm" id="restart" style="margin-left:auto">Try again</button></div>
+  <p class="note" id="srcNote" style="margin:10px 0 0">The demo person shows how the coaching works. Switch to Camera to practise yourself.</p>
+ </div>
+</div>
+</section>
+
+<!-- STYLIST -->
+<style>
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:10px;margin-top:12px}
+.item{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;position:relative}
+.item svg{width:60px;height:60px}
+.item p{margin:4px 0 0;font-size:13px}
+.item small{color:var(--mute);font-size:12px}
+.item.pick{border-color:var(--acc)}
+.item .x{position:absolute;right:4px;top:2px;background:none;border:0;color:var(--mute);width:32px;height:32px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;margin-top:14px}
+@media(max-width:720px){.split{grid-template-columns:1fr}}
+.outfit canvas{width:100%;max-width:320px;aspect-ratio:3/4;display:block;margin:0 auto;border-radius:14px;background:#0d0f14}
+.why li{margin:6px 0}
+.chk label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.form{grid-template-columns:1fr 1fr}}
+.form input,.form select{background:#0d0f14;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px;min-height:44px}
+label.f{font-size:13px;color:var(--mute)}
+</style>
+<section class="view" id="v-stylist">
+ <h2 style="font-size:clamp(26px,5vw,36px)">Your stylist</h2>
+ <p class="mute" style="margin:6px 0 0">Outfits from clothes you already own, matched to the weather and the product you need to show.</p>
+ <div class="card" style="margin-top:14px">
+  <div class="row">
+   <div><label class="f" for="occ">Occasion</label><br><select id="occ" class="chip"><option value="shoot">Brand shoot</option><option value="casual">Casual day</option><option value="smart">Dinner / smart</option></select></div>
+   <div><label class="f" for="feat">Must feature</label><br><select id="feat" class="chip"></select></div>
+   <button class="btn" id="styleBtn" style="margin-left:auto">Style me</button>
+  </div>
+ </div>
+ <div class="split" id="result" style="display:none">
+  <div class="card outfit"><canvas id="cOut"></canvas></div>
+  <div class="card"><h3 id="outH" style="font-size:22px">Outfit</h3><ul class="why" id="why"></ul>
+   <h3 style="font-size:16px;margin-top:14px">Before you shoot</h3><div class="chk" id="groom"></div>
+   <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="another">Another option</button><a class="btn sm" href="#shoot" style="text-decoration:none">Go to shoot</a></div></div>
+ </div>
+ <h3 style="font-size:20px;margin-top:22px">Wardrobe <span class="mute" id="wCount"></span></h3>
+ <div class="row" style="margin-top:8px" id="wFilt"></div>
+ <div class="wgrid" id="wgrid"></div>
+ <div class="card" style="margin-top:14px"><h3 style="font-size:16px">Add an item</h3>
+  <form class="form" id="addF"><input id="aName" placeholder="e.g. Beige chinos" required aria-label="Item name"><select id="aType" aria-label="Type"><option value="top">Top</option><option value="bottom">Bottom</option><option value="shoes">Shoes</option><option value="outer">Jacket</option><option value="acc">Accessory</option></select><input id="aCol" type="color" value="#c8b49a" aria-label="Colour" style="padding:4px"><button class="btn sm">Add</button></form>
+  <p class="note" style="margin:8px 0 0">In the full product you snap items with the phone camera and Mirra tags them for you.</p></div>
+</section>
+
+<!-- GALLERY -->
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;margin-top:14px}
+.gal figure{margin:0;background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.gal figcaption{padding:8px 10px;font-size:13px}
+.empty{padding:40px 16px;text-align:center}
+</style>
+<section class="view" id="v-gallery">
+ <h2 style="font-size:clamp(26px,5vw,36px)">Shots</h2>
+ <p class="mute" style="margin:6px 0 0">Photos Mirra took automatically when your pose matched.</p>
+ <div class="gal" id="gal"></div>
+</section>
+</div>
+
+<nav id="nav">
+ <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2.5" width="14" height="19" rx="7"/><path d="M9 7l3-2"/></svg>Mirror</a>
+ <a href="#shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M12 9l-5-3M12 9l5 3M12 14l-3 7M12 14l3 7"/></svg>Shoot</a>
+ <a href="#stylist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3l3 2 3-2 5 3-2 4-2-1v12H8V9L6 10 4 6z"/></svg>Stylist</a>
+ <a href="#gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/></svg>Shots</a>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ACC='#ff6a4d',OK='#5fd39a',REF='#dfe3ea';
+const store={get(k,d){try{const v=localStorage.getItem('mirra_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mirra_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- routing ---------- */
+const views=['home','shoot','stylist','gallery'];let prev='';
+function route(){const h=(location.hash||'#home').slice(1);const v=views.includes(h)?h:'home';
+ views.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ if(v!=='shoot')stopLive();else if(prev!=='shoot'){full=false;document.querySelector('#stage').classList.remove('full');setStep(1)}prev=v;if(v==='gallery')renderGal();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- home ---------- */
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ $('#date').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});
+ const h=d.getHours();$('#greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Anshu'}
+tick();setInterval(tick,10000);
+const events=[['09:30','Embedded Systems lecture'],['13:00','Lunch with team'],['16:00','Sneaker brand shoot'],['19:30','Edit and send photos']];
+$('#events').innerHTML=events.map(e=>`<div class="ev"><time>${e[0]}</time><span>${e[1]}</span></div>`).join('');
+const days=['Sun','Mon','Tue','Wed','Thu'];const fcs=[[3,'Cloudy'],[1,'Snow'],[4,'Sun'],[2,'Rain']];
+const dn=new Date().getDay();$('#fc').innerHTML=fcs.map((f,i)=>`<div><b>${f[0]}°</b>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(dn+i+1)%7]}<br><span class="mute">${f[1]}</span></div>`).join('');
+
+/* ---------- body model ---------- */
+const D2R=Math.PI/180;
+const BASE={lean:0,head:0,la:[8,6],ra:[8,6],ll:[4,3],rl:[4,3]};
+function P(o){return Object.assign({},BASE,o)}
+function fk(a,W,H){ // returns screen keypoints
+ const s=H*0.0105, hc=[0,0];
+ const L=t=>t*s*10;
+ const up=[Math.sin(a.lean*D2R),-Math.cos(a.lean*D2R)];
+ const neck=[hc[0]+up[0]*L(2.7),hc[1]+up[1]*L(2.7)];
+ const px=[-up[1],up[0]]; // perpendicular (points right)
+ const sh=L(0.95),hp=L(0.6);
+ const ls=[neck[0]-px[0]*sh,neck[1]-px[1]*sh],rs=[neck[0]+px[0]*sh,neck[1]+px[1]*sh];
+ const lh=[hc[0]-px[0]*hp,hc[1]-px[1]*hp],rh=[hc[0]+px[0]*hp,hc[1]+px[1]*hp];
+ const seg=(p,ang,len,side)=>[p[0]+side*Math.sin(ang*D2R)*L(len),p[1]+Math.cos(ang*D2R)*L(len)];
+ const le=seg(ls,a.la[0],1.45,-1),lw=seg(le,a.la[1],1.35,-1),re=seg(rs,a.ra[0],1.45,1),rw=seg(re,a.ra[1],1.35,1);
+ const lk=seg(lh,a.ll[0],1.85,-1),la=seg(lk,a.ll[1],1.8,-1),rk=seg(rh,a.rl[0],1.85,1),ra=seg(rk,a.rl[1],1.8,1);
+ const head=[neck[0]+up[0]*L(0.75)+Math.sin(a.head*D2R)*L(.12),neck[1]+up[1]*L(0.75)];
+ const k={head,neck,ls,rs,le,re,lw,rw,lh,rh,lk,rk,la,ra,hc};
+ // fit: center x, feet on floor
+ const ys=Object.values(k).map(p=>p[1]),xs=Object.values(k).map(p=>p[0]);
+ const floor=H*0.9,dy=floor-Math.max(...ys),dx=W/2-(Math.min(...xs)+Math.max(...xs))/2;
+ for(const n in k)k[n]=[k[n][0]+dx,k[n][1]+dy];k.s=s;return k}
+
+/* angles from keypoints (screen space, mirrored view) */
+function angOf(p,q,side){const dx=q[0]-p[0],dy=q[1]-p[1];return Math.atan2(side*dx,dy)/D2R}
+function anglesFrom(k){const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];const n=mid(k.ls,k.rs),h=mid(k.lh,k.rh);
+ return {lean:Math.atan2(n[0]-h[0],h[1]-n[1])/D2R,la:[angOf(k.ls,k.le,-1),angOf(k.le,k.lw,-1)],ra:[angOf(k.rs,k.re,1),angOf(k.re,k.rw,1)],ll:[angOf(k.lh,k.lk,-1),angOf(k.lk,k.la,-1)],rl:[angOf(k.rh,k.rk,1),angOf(k.rk,k.ra,1)],head:0}}
+const wrap=d=>((d+540)%360)-180;
+
+/* ---------- drawing ---------- */
+function drawFigure(ctx,k,o){
+ const s=k.s, w=o.w||s*6.2;ctx.lineCap='round';ctx.lineJoin='round';
+ const ln=(a,b,c,wd)=>{ctx.strokeStyle=c;ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+ const skin=o.skin||o.col, top=o.top||o.col, bot=o.bottom||o.col, shoe=o.shoes||o.col;
+ if(o.glow){ctx.shadowColor=o.glow;ctx.shadowBlur=s*3}
+ // legs
+ for(const [h,kk,a] of [[k.lh,k.lk,k.la],[k.rh,k.rk,k.ra]]){ln(h,kk,bot,w*1.05);ln(kk,a,bot,w*.95)}
+ // torso
+ ctx.fillStyle=top;ctx.beginPath();const t=[k.ls,k.rs,[k.rh[0]+(k.rh[0]-k.lh[0])*.25,k.rh[1]],[k.lh[0]-(k.rh[0]-k.lh[0])*.25,k.lh[1]]];
+ ctx.moveTo(...t[0]);t.forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill();ctx.strokeStyle=top;ctx.lineWidth=w*.8;ctx.stroke();
+ if(o.outer){ctx.strokeStyle=o.outer;ctx.lineWidth=w*.55;ctx.beginPath();ctx.moveTo(...k.ls);ctx.lineTo(...t[3]);ctx.moveTo(...k.rs);ctx.lineTo(...t[2]);ctx.stroke()}
+ ln(k.lh,k.rh,bot,w*1.1);
+ // arms
+ const sl=o.outer||top;
+ for(const [sh,e,wr] of [[k.ls,k.le,k.lw],[k.rs,k.re,k.rw]]){ln(sh,e,sl,w*.85);ln(e,wr,o.long?sl:skin,w*.72);ctx.fillStyle=skin;ctx.beginPath();ctx.arc(wr[0],wr[1],w*.42,0,7);ctx.fill()}
+ // head
+ ln(k.neck,k.head,skin,w*.6);ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(k.head[0],k.head[1]-s*2,s*4.1,s*5,0,0,7);ctx.fill();
+ if(o.hair){ctx.fillStyle=o.hair;ctx.beginPath();ctx.ellipse(k.head[0],k.head[1]-s*4.6,s*4.3,s*2.6,0,Math.PI,0);ctx.fill()}
+ ctx.shadowBlur=0;
+ // shoes
+ for(const a of [k.la,k.ra]){ctx.fillStyle=shoe;ctx.beginPath();ctx.ellipse(a[0],a[1]+s*.8,s*3.3,s*1.7,0,0,7);ctx.fill()}
+ // product highlights
+ const P=o.prod;ctx.strokeStyle=ACC;ctx.fillStyle=ACC;
+ if(P==='sneakers')for(const a of [k.la,k.ra]){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(a[0],a[1]+s*.8,s*3.6,s*1.9,0,0,7);ctx.fill();ctx.fillStyle=ACC;ctx.fillRect(a[0]-s*2.6,a[1]+s*1.6,s*5.2,s*.9)}
+ if(P==='watch'){ctx.lineWidth=s*1.4;const e=k.le,wr=k.lw;const p=[wr[0]+(e[0]-wr[0])*.15,wr[1]+(e[1]-wr[1])*.15];ctx.beginPath();ctx.arc(p[0],p[1],s*1.6,0,7);ctx.fill()}
+ if(P==='shades'){ctx.fillStyle='#111';ctx.strokeStyle=ACC;ctx.lineWidth=s*.6;const y=k.head[1]-s*2.6;for(const dx of [-1.7,1.7]){ctx.beginPath();ctx.ellipse(k.head[0]+dx*s,y,s*1.5,s*1.1,0,0,7);ctx.fill();ctx.stroke()}}
+ if(o.lines){ctx.globalAlpha=.9;const pts=['head','ls','rs','le','re','lw','rw','lh','rh','lk','rk','la','ra'];ctx.fillStyle=o.lines;for(const n of pts){ctx.beginPath();ctx.arc(k[n][0],k[n][1],s*.9,0,7);ctx.fill()}ctx.globalAlpha=1}
+}
+function room(ctx,W,H,tint){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,tint||'#1a1d25');g.addColorStop(.72,'#12141a');g.addColorStop(.72,'#191b22');g.addColorStop(1,'#0e0f13');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(W*.08,H*.1,W*.22,H*.4);}
+function fitCanvas(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);const w=Math.max(10,Math.round(r.width*d)),h=Math.max(10,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c.getContext('2d')}
+
+/* ---------- products & poses ---------- */
+const ICON={
+ sneakers:'<path d="M6 34c6 0 10-6 14-12l6 4c4 3 10 5 18 6 6 1 10 4 10 9v3H6z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 44h48" stroke="currentColor" stroke-width="2.4"/>',
+ hoodie:'<path d="M22 10c2 6 18 6 20 0l12 6 4 16-8 2v20H14V34l-8-2 4-16z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M26 30h12v10H26z" fill="none" stroke="currentColor" stroke-width="2"/>',
+ jacket:'<path d="M22 8l10 10 10-10 12 6 4 40H6l4-40z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 18v36" stroke="currentColor" stroke-width="2"/>',
+ watch:'<rect x="22" y="4" width="20" height="56" rx="6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 25v7l5 3" stroke="currentColor" stroke-width="2.4" fill="none"/>',
+ shades:'<path d="M6 26h52" stroke="currentColor" stroke-width="2.4"/><path d="M10 26c0 10 4 14 10 14s9-5 9-14M35 26c0 9 3 14 9 14s10-4 10-14" fill="none" stroke="currentColor" stroke-width="2.4"/>'};
+const PRODUCTS=[['sneakers','Sneakers','Shoes in focus'],['hoodie','Hoodie','Fit and fabric'],['jacket','Jacket','Layers and collar'],['watch','Watch','Wrist close-ups'],['shades','Sunglasses','Face and vibe']];
+const POSES={
+ sneakers:[['Side step',P({la:[18,-35],ra:[18,-35],rl:[24,8]}),'Weight on the back leg, front toe to the camera','legs'],
+  ['Hands on hips',P({la:[48,-120],ra:[48,-120],ll:[14,9],rl:[14,9]}),'Wide stance shows both shoes','legs'],
+  ['Crossed ankles',P({lean:5,la:[22,-100],ra:[22,-100],ll:[-6,-14]}),'Lean on a wall, cross at the ankle','legs'],
+  ['Low squat',P({la:[40,60],ra:[40,60],ll:[62,-15],rl:[62,-15]}),'Shoot from low, elbows on knees','legs'],
+  ['Walk out',P({la:[-12,-20],ra:[28,10],ll:[-8,-4],rl:[18,22]}),'Mid-stride, look past the camera','legs']],
+ hoodie:[['Hood up',P({la:[140,-160],ra:[140,-160]}),'Both hands pulling the hood','arms'],
+  ['Pocket chill',P({lean:-4,la:[14,-30],ra:[14,-30]}),'Hands in the front pocket','arms'],
+  ['Arms crossed',P({la:[20,-95],ra:[20,-95]}),'Relaxed shoulders, chin slightly down','arms'],
+  ['Sleeve tug',P({la:[28,-75],ra:[55,-105]}),'Pull one sleeve over the hand','arms'],
+  ['Look away',P({head:14,la:[36,-115],ra:[8,6],rl:[10,6]}),'One hand on hip, eyes off camera','arms']],
+ jacket:[['Collar pop',P({la:[120,-155],ra:[120,-155]}),'Hands at the collar, elbows wide','arms'],
+  ['Over the shoulder',P({ra:[150,-170],la:[10,5]}),'Hold it like you just walked in','arms'],
+  ['Open front',P({la:[22,-45],ra:[22,-45],ll:[10,6],rl:[10,6]}),'Hold both sides open','arms'],
+  ['Wall lean',P({lean:9,la:[10,4],ra:[30,-90],ll:[-6,-12]}),'Shoulder to the wall, one hand in pocket','arms'],
+  ['Zip up',P({la:[18,-120],ra:[25,-150]}),'Caught mid-zip, look down','arms']],
+ watch:[['Check the time',P({la:[18,-92],ra:[10,6]}),'Forearm across the body, face the dial out','arms'],
+  ['Chin rest',P({la:[24,-160],ra:[20,-100]}),'Wrist under chin, dial to camera','arms'],
+  ['Cuff adjust',P({la:[28,-95],ra:[34,-70]}),'Fix the cuff above the watch','arms'],
+  ['Hand in hair',P({la:[150,-172],ra:[10,6]}),'Elbow up so the wrist is clear','arms'],
+  ['Wave hello',P({la:[95,175],ra:[10,6]}),'Open hand, dial facing the lens','arms']],
+ shades:[['Lower the shades',P({ra:[25,-165],la:[10,6]}),'Two fingers on the frame, eyes over the top','arms'],
+  ['Hands on hips',P({la:[48,-120],ra:[48,-120]}),'Chin up, strong stance','arms'],
+  ['Peace sign',P({ra:[70,170],la:[10,6]}),'Hand next to the face','arms'],
+  ['Look up',P({head:-10,la:[12,-25],ra:[12,-25]}),'Face the sky, hands in pockets','arms'],
+  ['Side glance',P({head:16,la:[36,-115],ra:[10,6],ll:[8,6],rl:[-4,-8]}),'Turn the head, keep shoulders square','arms']]};
+
+$('#prods').innerHTML=PRODUCTS.map(p=>`<button class="prod" data-p="${p[0]}"><svg viewBox="0 0 64 64">${ICON[p[0]]}</svg><span><b style="font-weight:600">${p[1]}</b><br><span class="note">${p[2]}</span></span></button>`).join('');
+let prod='sneakers',pose=null;
+function setStep(n){[1,2,3,4].forEach(i=>$('#s'+i).classList.toggle('on',i===n));
+ ['prod','scan','poses','live'].forEach((id,i)=>$('#sh-'+id).style.display=i+1===n?'block':'none')}
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('.prod');if(!b)return;prod=b.dataset.p;scan()});
+let scanT=[];
+function scan(){setStep(2);scanT.forEach(clearTimeout);const name=PRODUCTS.find(p=>p[0]===prod)[1].toLowerCase();
+ $('#scanH').textContent=`Finding the best poses for ${name}`;
+ const steps=['Searching Pinterest and Instagram','Reading brand lookbooks','Ranking 120 photos by engagement','Matching poses to your body profile','Picked your top 5'];
+ $('#scanList').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');$('#scanBar').style.width='0%';
+ steps.forEach((s,i)=>scanT.push(setTimeout(()=>{$('#scanList').children[i].classList.add('done');$('#scanBar').style.width=((i+1)/steps.length*100)+'%'},450*(i+1))));
+ scanT.push(setTimeout(showPoses,450*steps.length+400))}
+function showPoses(){setStep(3);const name=PRODUCTS.find(p=>p[0]===prod)[1];$('#posesH').textContent=`Top 5 poses for ${name.toLowerCase()}`;
+ $('#poses').innerHTML=POSES[prod].map((p,i)=>`<button class="pose" data-i="${i}"><canvas></canvas><div class="rk">#${i+1} match for you</div><h3>${p[0]}</h3><p>${p[2]}</p></button>`).join('');
+ requestAnimationFrame(()=>document.querySelectorAll('#poses canvas').forEach((c,i)=>{const x=fitCanvas(c);drawRef(x,c.width,c.height,POSES[prod][i][1])}))}
+function drawRef(x,W,H,a){room(x,W,H);const k=fk(a,W,H*0.92);drawFigure(x,k,{col:REF,skin:'#c9ced8',top:'#e9ecf1',bottom:'#9aa1ae',shoes:'#e9ecf1',hair:'#3a3f4a',prod,long:prod==='hoodie'||prod==='jacket'})}
+$('#poses').addEventListener('click',e=>{const b=e.target.closest('.pose');if(!b)return;pose=POSES[prod][+b.dataset.i];startLive()});
+$('#backProd').onclick=()=>setStep(1);$('#s1').onclick=()=>{stopLive();setStep(1)};$('#s1').style.cursor='pointer';
+$('#backPoses').onclick=()=>{stopLive();showPoses()};
+
+/* ---------- live coaching ---------- */
+let src='demo',raf=0,running=false,sim=null,cur=null,goodSince=0,capturing=false,full=false,camStream=null,mp=null,mpBusy=false,lastK=null;
+const JOINTS=[['la',0,'left arm'],['la',1,'left forearm'],['ra',0,'right arm'],['ra',1,'right forearm'],['ll',0,'left leg'],['ll',1,'left knee'],['rl',0,'right leg'],['rl',1,'right knee']];
+function compare(u,r){let sum=0,wsum=0,worst=null,wd=0;const focus=pose[3];
+ for(const [g,i,name] of JOINTS){const d=wrap(u[g][i]-r[g][i]);const leg=g[1]==='l';const w=(focus==='legs'?(leg?1.4:.8):(leg?.6:1.4))*(i?0.8:1);
+  sum+=Math.abs(d)*w;wsum+=w;if(Math.abs(d)*w>wd){wd=Math.abs(d)*w;worst=[g,i,name,d]}}
+ const dl=wrap(u.lean-r.lean);sum+=Math.abs(dl)*.8;wsum+=.8;if(Math.abs(dl)*.8>wd){worst=['lean',0,'body',dl]}
+ const avg=sum/wsum;return{score:Math.max(0,Math.min(100,Math.round(100-avg*1.45))),worst}}
+function tip(w){if(!w)return'';const [g,i,name,d]=w;const side=name.split(' ')[0];
+ if(g==='lean')return d>0?'Lean a little to your left':'Lean a little to your right';
+ if(g[1]==='a'){if(i===0)return d<0?`Lift your ${side} arm higher`:`Lower your ${side} arm a bit`;return d<0?`Bring your ${side} hand up`:`Bring your ${side} hand down`}
+ if(i===0)return d<0?`Move your ${side} leg out`:`Bring your ${side} leg in`;return d<0?`Bend your ${side} knee more`:`Straighten your ${side} knee`}
+function setScore(sc,msg,good){$('#scoreT').textContent=sc+'%';$('#ring').style.strokeDashoffset=170-170*sc/100;$('#ring').setAttribute('stroke',good?OK:ACC);$('#msg').textContent=msg;$('#fb').classList.toggle('good',!!good)}
+function startLive(){setStep(4);$('#liveH').textContent=pose[0];$('#mSplit').classList.toggle('on',!full);$('#mFull').classList.toggle('on',full);
+ requestAnimationFrame(()=>{const c=$('#cRef');const x=fitCanvas(c);drawRef(x,c.width,c.height,pose[1]);
+  if(full){const o=$('#cOv');o.style.width='60%';$('#ovRef').style.display='flex';const ox=fitCanvas(o);drawRef(ox,o.width,o.height,pose[1]);setTimeout(()=>{$('#ovRef').style.display='none'},2200)}
+  begin()})}
+function begin(){cancelAnimationFrame(raf);running=true;goodSince=0;capturing=false;lastK=null;
+ if(src==='demo'){const t=pose[1];sim={a:JSON.parse(JSON.stringify(BASE)),order:[],t0:performance.now()};
+  const ord=['lean'].concat(JOINTS.map(j=>j[0]+j[1])).map(key=>{const g=key==='lean'?'lean':key.slice(0,2),i=+key[2]||0;const d=g==='lean'?Math.abs(t.lean):Math.abs(wrap(t[g][i]-BASE[g][i]));return{g,i,d}}).filter(o=>o.d>3).sort((a,b)=>b.d-a.d);
+  // start slightly off in some joints so feedback has something to say
+  sim.a.la=[BASE.la[0]+6,BASE.la[1]];sim.order=ord;sim.k=0;sim.next=performance.now()+900;$('#liveTag').textContent='Demo person';setScore(0,'Stand in front of the mirror',0)}
+ raf=requestAnimationFrame(loop)}
+function stopLive(){running=false;cancelAnimationFrame(raf);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#vid').style.opacity=0}
+function loop(now){if(!running)return;const c=$('#cLive');const x=fitCanvas(c),W=c.width,H=c.height;
+ let ang=null,k=null;
+ if(src==='demo'){const s=sim,t=pose[1];
+  if(s.k<s.order.length&&now>s.next){s.k++;s.next=now+1100}
+  const lerp=(a,b,f)=>a+(b-a)*f;
+  for(let j=0;j<s.order.length;j++){const o=s.order[j];const tgt=j<s.k?(o.g==='lean'?t.lean:t[o.g][o.i]):(o.g==='lean'?BASE.lean:BASE[o.g][o.i]);
+   if(o.g==='lean')s.a.lean=lerp(s.a.lean,tgt,.06);else s.a[o.g][o.i]=lerp(s.a[o.g][o.i],tgt,.06)}
+  s.a.head=t.head;const jit=Math.sin(now/300)*1.2;const a=JSON.parse(JSON.stringify(s.a));a.la[0]+=jit;a.ra[0]-=jit*.7;
+  room(x,W,H,'#221c1c');k=fk(a,W,H*0.92);drawFigure(x,k,{col:'#e9b69a',skin:'#c98d6c',top:'#2b2f3a',bottom:'#3b4152',shoes:'#e9ecf1',hair:'#1b1b1f',prod,long:prod==='hoodie'||prod==='jacket'});ang=a}
+ else if(src==='cam'){const v=$('#vid');x.clearRect(0,0,W,H);
+  if(v.readyState>=2){x.save();x.translate(W,0);x.scale(-1,1);const vr=v.videoWidth/v.videoHeight,cr=W/H;let sw=v.videoWidth,sh=v.videoHeight,sx=0,sy=0;if(vr>cr){sw=sh*cr;sx=(v.videoWidth-sw)/2}else{sh=sw/cr;sy=(v.videoHeight-sh)/2}x.drawImage(v,sx,sy,sw,sh,0,0,W,H);x.restore();
+   window._crop={sx,sy,sw,sh,vw:v.videoWidth,vh:v.videoHeight};
+   if(mp&&!mpBusy){mpBusy=true;mp.send({image:v}).catch(()=>{}).finally(()=>mpBusy=false)}}
+  if(lastK){k=lastK;drawSkel(x,k,W,H);ang=lastK.ang}}
+ if(ang){const r=compare(ang,pose[1]);const good=r.score>=85;
+  if(!capturing){if(good){if(!goodSince)goodSince=now;setScore(r.score,'Perfect, hold it',1);if(now-goodSince>700)capture()}else{goodSince=0;setScore(r.score,src==='cam'&&lastK&&lastK.miss?lastK.miss:tip(r.worst),0)}}}
+ else if(src==='cam'&&!capturing)setScore(0,mp?'Step back so your whole body is in view':'Loading pose tracking…',0);
+ raf=requestAnimationFrame(loop)}
+function drawSkel(x,k,W,H){x.lineCap='round';x.strokeStyle=ACC;x.lineWidth=Math.max(3,W/110);
+ const pairs=[['ls','rs'],['ls','le'],['le','lw'],['rs','re'],['re','rw'],['ls','lh'],['rs','rh'],['lh','rh'],['lh','lk'],['lk','la'],['rh','rk'],['rk','ra']];
+ for(const [a,b] of pairs){if(!k[a]||!k[b])continue;x.beginPath();x.moveTo(...k[a]);x.lineTo(...k[b]);x.stroke()}
+ x.fillStyle='#fff';for(const n in k){if(Array.isArray(k[n])&&k[n].length===2){x.beginPath();x.arc(k[n][0],k[n][1],x.lineWidth*.9,0,7);x.fill()}}}
+function lmToK(lm,W,H,crop){const IDX={ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27,ra:28};const k={};let miss='';
+ for(const n in IDX){const p=lm[IDX[n]];let px=p.x,py=p.y;
+  if(crop){px=(p.x*crop.vw-crop.sx)/crop.sw;py=(p.y*crop.vh-crop.sy)/crop.sh}
+  k[n]=[(1-px)*W,py*H];if((p.visibility||1)<.4&&(n==='la'||n==='ra'))miss='Step back so I can see your feet'}
+ k.ang=anglesFrom(k);k.miss=miss;return k}
+async function loadMP(){if(mp)return mp;$('#srcNote').textContent='Loading pose tracking (about 10 MB, first time only)…';
+ await new Promise((res,rej)=>{if(window.Pose)return res();const s=document.createElement('script');s.src='mp/pose.js';s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)});
+ const p=new window.Pose({locateFile:f=>'mp/'+f});p.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+ p.onResults(r=>{const c=$('#cLive');if(!r.poseLandmarks){lastK=null;return}lastK=lmToK(r.poseLandmarks,c.width,c.height,src==='cam'?window._crop:photoCrop)});
+ await p.initialize();mp=p;return p}
+async function useCam(){stopLive();src='cam';setSrc();$('#liveTag').textContent='You · live';
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});const v=$('#vid');v.srcObject=camStream;await v.play();
+  $('#srcNote').textContent='Stand 2 to 3 metres back so your whole body is visible.';begin();
+  try{await loadMP();$('#srcNote').textContent='Tracking on. Match the reference and hold still, Mirra takes the photo by itself.'}catch(e){$('#srcNote').textContent='Pose tracking could not load here. Try the hosted version of the app.'}}
+ catch(e){src='demo';setSrc();$('#srcNote').textContent='Camera is blocked in this viewer. Open the hosted version of Mirra in Safari or Chrome to use your camera, or try "Check a photo".';begin()}}
+let photoCrop=null;
+$('#photoIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;stopLive();src='photo';setSrc();$('#liveTag').textContent='Your photo';
+ const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const c=$('#cLive');const x=fitCanvas(c),W=c.width,H=c.height;
+ const ir=img.width/img.height,cr=W/H;let sw=img.width,sh=img.height,sx=0,sy=0;if(ir>cr){sw=sh*cr;sx=(img.width-sw)/2}else{sh=sw/cr;sy=(img.height-sh)/2}
+ x.save();x.translate(W,0);x.scale(-1,1);x.drawImage(img,sx,sy,sw,sh,0,0,W,H);x.restore();photoCrop={sx,sy,sw,sh,vw:img.width,vh:img.height};
+ setScore(0,'Checking your pose…',0);
+ try{const p=await loadMP();lastK=null;p.setOptions({modelComplexity:0,smoothLandmarks:false,minDetectionConfidence:.4});await p.send({image:img});
+  if(!lastK){setScore(0,'No full body found in this photo',0)}else{drawSkel(x,lastK,W,H);const r=compare(lastK.ang,pose[1]);setScore(r.score,r.score>=85?'Great match, this one works':tip(r.worst),r.score>=85)}
+  $('#srcNote').textContent='Photo checked against the reference.'}
+ catch(err){setScore(0,'Pose tracking is not available here',0);$('#srcNote').textContent='This viewer blocks the pose model. Open the hosted version to check photos.'}
+ e.target.value=''});
+function setSrc(){$('#srcDemo').classList.toggle('on',src==='demo');$('#srcCam').classList.toggle('on',src==='cam');$('#srcPhoto').classList.toggle('on',src==='photo')}
+$('#srcDemo').onclick=()=>{stopLive();src='demo';setSrc();$('#srcNote').textContent='The demo person shows how the coaching works. Switch to Camera to practise yourself.';begin()};
+$('#srcCam').onclick=useCam;
+$('#restart').onclick=()=>{if(src==='cam'&&camStream){goodSince=0;capturing=false;running=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}else if(src==='cam')useCam();else{src='demo';setSrc();begin()}};
+$('#mSplit').onclick=()=>{full=false;$('#stage').classList.remove('full');startLive()};
+$('#mFull').onclick=()=>{full=true;$('#stage').classList.add('full');startLive()};
+function capture(){capturing=true;const cnt=$('#count');let n=3;cnt.style.display='flex';cnt.textContent=n;setScore(+$('#scoreT').textContent.replace('%',''),'Hold still…',1);
+ const iv=setInterval(()=>{n--;if(n>0){cnt.textContent=n;return}clearInterval(iv);cnt.style.display='none';
+  const c=$('#cLive');const out=document.createElement('canvas');out.width=c.width;out.height=c.height;const ox=out.getContext('2d');
+  if(src==='cam'){const v=$('#vid'),cr=window._crop;ox.translate(out.width,0);ox.scale(-1,1);ox.drawImage(v,cr.sx,cr.sy,cr.sw,cr.sh,0,0,out.width,out.height)}else ox.drawImage(c,0,0);
+  const url=out.toDataURL('image/jpeg',.82);const shots=store.get('shots',[]);shots.unshift({url,pose:pose[0],prod,score:$('#scoreT').textContent,t:Date.now()});mem.unshift(shots[0]);store.set('shots',shots.slice(0,8));
+  const f=$('#flash');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,120);running=false;setScore(+$('#scoreT').textContent.replace('%',''),'Photo saved to Shots',1);updDeal()},800)}
+const mem=store.get('shots',[]);
+function renderGal(){const g=$('#gal');if(!mem.length){g.innerHTML='<div class="card empty" style="grid-column:1/-1"><p>No shots yet.</p><a class="btn" href="#shoot" style="text-decoration:none">Start a shoot</a></div>';return}
+ g.innerHTML=mem.map(s=>`<figure><img src="${s.url}" alt="Shot: ${s.pose}"><figcaption>${s.pose}<br><span class="mute">${s.score} match · ${new Date(s.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></figcaption></figure>`).join('')}
+function updDeal(){const n=Math.min(5,mem.filter(s=>s.prod==='sneakers').length);$('#dealBar').style.width=n*20+'%';$('#dealTxt').textContent=`${n} of 5 photos taken`}
+updDeal();
+
+/* ---------- stylist ---------- */
+const DEF=[{n:'White sneakers (brand)',t:'shoes',c:'#f2f2f0',s:['shoot','casual'],brand:1},{n:'Black boots',t:'shoes',c:'#1d1d1f',s:['smart','casual']},{n:'Grey runners',t:'shoes',c:'#8d929b',s:['casual']},
+ {n:'Navy hoodie',t:'top',c:'#2a3550',s:['shoot','casual']},{n:'White tee',t:'top',c:'#efefec',s:['shoot','casual']},{n:'Olive overshirt',t:'top',c:'#5d6640',s:['shoot','smart','casual']},{n:'Black knit',t:'top',c:'#202024',s:['smart']},
+ {n:'Light blue jeans',t:'bottom',c:'#8fa7c4',s:['shoot','casual']},{n:'Black slim jeans',t:'bottom',c:'#25262b',s:['smart','shoot']},{n:'Beige chinos',t:'bottom',c:'#c9b48f',s:['smart','casual']},
+ {n:'Puffer jacket',t:'outer',c:'#c8432e',s:['shoot','casual'],warm:3},{n:'Camel coat',t:'outer',c:'#b88a5a',s:['smart'],warm:3},{n:'Denim jacket',t:'outer',c:'#4f6b8f',s:['shoot','casual'],warm:1},
+ {n:'Silver watch',t:'acc',c:'#c4c8ce',s:['smart','shoot']},{n:'Beanie',t:'acc',c:'#3c3c40',s:['casual','shoot']}];
+let ward=store.get('ward',DEF);let filt='all',picked=[],optN=0;
+const TN={all:'All',top:'Tops',bottom:'Bottoms',shoes:'Shoes',outer:'Jackets',acc:'Accessories'};
+const ISV={top:c=>`<path d="M20 10l12 6 12-6 14 8-5 10-6-3v29H17V25l-6 3-5-10z" fill="${c}" stroke="#0006"/>`,bottom:c=>`<path d="M18 6h28l4 52H36l-4-34-4 34H14z" fill="${c}" stroke="#0006"/>`,
+ shoes:c=>`<path d="M6 36c6 0 9-8 13-14l8 5c5 3 11 5 19 6 6 1 12 4 12 9v4H6z" fill="${c}" stroke="#0006"/>`,outer:c=>`<path d="M20 8l12 10 12-10 14 8 2 40H44V30v26H20V30v26H4l2-40z" fill="${c}" stroke="#0006"/>`,acc:c=>`<circle cx="32" cy="32" r="16" fill="none" stroke="${c}" stroke-width="7"/>`};
+function renderW(){$('#wFilt').innerHTML=Object.keys(TN).map(k=>`<button class="chip ${k===filt?'on':''}" data-f="${k}">${TN[k]}</button>`).join('');
+ const list=ward.map((w,i)=>[w,i]).filter(([w])=>filt==='all'||w.t===filt);$('#wCount').textContent='· '+ward.length+' items';
+ $('#wgrid').innerHTML=list.map(([w,i])=>`<div class="item ${picked.includes(w)?'pick':''}"><button class="x" data-del="${i}" aria-label="Remove ${w.n.replace(/"/g,'')}">×</button><svg viewBox="0 0 64 64">${ISV[w.t](w.c)}</svg><p>${esc(w.n)}</p><small>${TN[w.t].replace(/s$/,'')}</small></div>`).join('');
+ $('#feat').innerHTML=['<option value="">Nothing specific</option>'].concat(ward.map((w,i)=>`<option value="${i}" ${w.brand?'selected':''}>${esc(w.n)}</option>`)).join('')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#wFilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;renderW()}});
+$('#wgrid').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){ward.splice(+b.dataset.del,1);store.set('ward',ward);renderW()}});
+$('#addF').addEventListener('submit',e=>{e.preventDefault();ward.push({n:$('#aName').value.trim(),t:$('#aType').value,c:$('#aCol').value,s:['casual','shoot','smart']});store.set('ward',ward);$('#aName').value='';renderW()});
+const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255};
+const neutral=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return Math.max(r,g,b)-Math.min(r,g,b)<40};
+function styleMe(){const occ=$('#occ').value,fi=$('#feat').value,feat=fi===''?null:ward[+fi];
+ const by=t=>ward.filter(w=>w.t===t&&(w.s||[]).includes(occ));const pick=(arr,skip)=>arr.length?arr[(optN+skip)%arr.length]:null;
+ let shoes=pick(by('shoes'),0),top=pick(by('top'),1),bottom=pick(by('bottom'),0),outer=pick(by('outer'),optN),acc=pick(by('acc'),0);
+ if(feat){({shoes:()=>shoes=feat,top:()=>top=feat,bottom:()=>bottom=feat,outer:()=>outer=feat,acc:()=>acc=feat})[feat.t]()}
+ // keep the outfit calm around the featured piece: if top is loud and feature is loud, prefer a neutral top
+ if(feat&&feat.t!=='top'&&top&&!neutral(top.c)){const nt=by('top').find(w=>neutral(w.c));if(nt)top=nt}
+ picked=[shoes,top,bottom,outer,acc].filter(Boolean);
+ const why=[];
+ if(feat)why.push(`Built around the <b>${esc(feat.n)}</b> so the product is the hero of the photo.`);
+ if(outer)why.push(`It is 2° outside, so the <b>${esc(outer.n)}</b> keeps you warm and adds a second layer for variety in shots.`);
+ if(top&&bottom)why.push(lum(top.c)>lum(bottom.c)?'Lighter top, darker bottom draws the eye up to your face.':'Darker top and lighter bottom pulls attention down toward the shoes.');
+ if(shoes&&shoes===feat)why.push('Plain hems on the trousers, no stacking, so the sneakers stay fully visible.');
+ if(acc)why.push(`Add the <b>${esc(acc.n)}</b> for one small detail.`);
+ $('#outH').textContent={shoot:'Brand shoot look',casual:'Easy day look',smart:'Smart evening look'}[occ]+(optN?' · option '+(optN+1):'');
+ $('#why').innerHTML=why.map(w=>`<li>${w}</li>`).join('');
+ $('#groom').innerHTML=['Hair: a bit of matte clay, push the front up','Lint roller over the jacket','Wipe the sneaker soles and laces','Face the window light, no ceiling light'].map((g,i)=>`<label><input type="checkbox" id="g${i}">${g}</label>`).join('');
+ $('#result').style.display='grid';renderW();
+ requestAnimationFrame(()=>{const c=$('#cOut');const x=fitCanvas(c);room(x,c.width,c.height,'#1d1f27');const k=fk(P({la:[14,-25],ra:[14,-25],ll:[6,4],rl:[6,4]}),c.width,c.height*.92);
+  drawFigure(x,k,{col:'#d9a184',skin:'#c98d6c',top:top?top.c:'#555',bottom:bottom?bottom.c:'#444',shoes:shoes?shoes.c:'#eee',outer:outer?outer.c:null,long:!!outer,hair:'#1b1b1f'});
+  if(acc&&acc.t==='acc'){x.strokeStyle=acc.c;x.lineWidth=k.s*1.6;x.beginPath();x.arc(k.lw[0],k.lw[1]-k.s*2,k.s*1.4,0,7);x.stroke()}})}
+$('#styleBtn').onclick=()=>{optN=0;styleMe()};$('#another').onclick=()=>{optN++;styleMe()};
+renderW();
+route();
+addEventListener('resize',()=>{if($('#sh-poses').style.display==='block')showPoses()});
+}
+</script>
+</body>
+</html>

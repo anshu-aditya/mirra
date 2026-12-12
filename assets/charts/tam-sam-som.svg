@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="594.454298pt" height="272.382562pt" viewBox="0 0 594.454298 272.382562" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-12T02:37:16.617864</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 272.382562 
+L 594.454298 272.382562 
+L 594.454298 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 117.492453 249.644826 
+C 142.621698 249.644826 166.725096 239.660871 184.494156 221.891812 
+C 202.263215 204.122753 212.24717 180.019354 212.24717 154.890109 
+C 212.24717 129.760864 202.263215 105.657465 184.494156 87.888406 
+C 166.725096 70.119347 142.621698 60.135392 117.492453 60.135392 
+C 92.363208 60.135392 68.259809 70.119347 50.49075 87.888406 
+C 32.721691 105.657465 22.737736 129.760864 22.737736 154.890109 
+C 22.737736 180.019354 32.721691 204.122753 50.49075 221.891812 
+C 68.259809 239.660871 92.363208 249.644826 117.492453 249.644826 
+z
+" clip-path="url(#p3ac4a4c5f2)" style="fill: #ffe3dc"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 117.492453 214.111807 
+C 133.198231 214.111807 148.262855 207.871835 159.368517 196.766173 
+C 170.474179 185.660511 176.714151 170.595887 176.714151 154.890109 
+C 176.714151 139.184331 170.474179 124.119707 159.368517 113.014045 
+C 148.262855 101.908383 133.198231 95.668411 117.492453 95.668411 
+C 101.786675 95.668411 86.722051 101.908383 75.616389 113.014045 
+C 64.510726 124.119707 58.270755 139.184331 58.270755 154.890109 
+C 58.270755 170.595887 64.510726 185.660511 75.616389 196.766173 
+C 86.722051 207.871835 101.786675 214.111807 117.492453 214.111807 
+z
+" clip-path="url(#p3ac4a4c5f2)" style="fill: #ffb9a8"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 117.492453 178.578788 
+C 123.774764 178.578788 129.800614 176.0828 134.242879 171.640535 
+C 138.685143 167.19827 141.181132 161.17242 141.181132 154.890109 
+C 141.181132 148.607798 138.685143 142.581948 134.242879 138.139683 
+C 129.800614 133.697419 123.774764 131.20143 117.492453 131.20143 
+C 111.210142 131.20143 105.184292 133.697419 100.742027 138.139683 
+C 96.299762 142.581948 93.803774 148.607798 93.803774 154.890109 
+C 93.803774 161.17242 96.299762 167.19827 100.742027 171.640535 
+C 105.184292 176.0828 111.210142 178.578788 117.492453 178.578788 
+z
+" clip-path="url(#p3ac4a4c5f2)" style="fill: #ff6a4d"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #15171c" x="117.492453" y="78.138788" transform="rotate(-0 117.492453 78.138788)">TAM  $3.0B / yr</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #15171c" x="117.492453" y="116.040675" transform="rotate(-0 117.492453 116.040675)">SAM  $300M / yr</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(103.382375 145.47729)">SOM</text>
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(94.622765 158.680298)">$10.5M</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ff6a4d" x="235.935849" y="98.037279" transform="rotate(-0 235.935849 98.037279)">TAM</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="273.837736" y="98.037279" transform="rotate(-0 273.837736 98.037279)">50M creators worldwide x $60/yr Pro plan</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ff6a4d" x="235.935849" y="147.783505" transform="rotate(-0 235.935849 147.783505)">SAM</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #15171c" transform="translate(273.837736 156.81289)">10% of them: fashion, beauty and lifestyle creators</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #15171c" transform="translate(273.837736 169.415761)">with brand deals in Europe + India (assumption)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ff6a4d" x="235.935849" y="197.529732" transform="rotate(-0 235.935849 197.529732)">SOM</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="273.837736" y="197.529732" transform="rotate(-0 273.837736 197.529732)">Year-5 target: 175k paying Pro users (about 3.5% of SAM)</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b7080" x="18" y="48.433185" transform="rotate(-0 18 48.433185)">Bottom-up. Creator count from Goldman Sachs; prices and shares are our assumptions.</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #15171c" x="18" y="29.397656" transform="rotate(-0 18 29.397656)">Market sizing (software only)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p3ac4a4c5f2">
+   <rect x="18" y="55.397656" width="502.2" height="198.984906"/>
+  </clipPath>
+ </defs>
+</svg>
