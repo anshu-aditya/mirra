@@ -478,7 +478,10 @@ function startLive(){setStep(4);$('#liveH').textContent=pose[0];$('#mSplit').cla
  requestAnimationFrame(()=>{const c=$('#cRef');const x=fitCanvas(c);drawRef(x,c.width,c.height,pose[1]);
   if(full){const o=$('#cOv');o.style.width='60%';$('#ovRef').style.display='flex';const ox=fitCanvas(o);drawRef(ox,o.width,o.height,pose[1]);setTimeout(()=>{$('#ovRef').style.display='none'},2200)}
   begin()})}
-function begin(){cancelAnimationFrame(raf);running=true;goodSince=0;capturing=false;lastK=null;
+function begin(){cancelAnimationFrame(raf);
+ if(src==='cam'&&!camStream){useCam();return}
+ if(src==='photo'){src='demo';setSrc();$('#srcNote').textContent='The demo person shows how the coaching works. Switch to Camera to practise yourself.'}
+ running=true;goodSince=0;capturing=false;lastK=null;
  if(src==='demo'){const t=pose[1];sim={a:JSON.parse(JSON.stringify(BASE)),order:[],t0:performance.now()};
   const ord=['lean'].concat(JOINTS.map(j=>j[0]+j[1])).map(key=>{const g=key==='lean'?'lean':key.slice(0,2),i=+key[2]||0;const d=g==='lean'?Math.abs(t.lean):Math.abs(wrap(t[g][i]-BASE[g][i]));return{g,i,d}}).filter(o=>o.d>3).sort((a,b)=>b.d-a.d);
   // start slightly off in some joints so feedback has something to say
@@ -548,7 +551,8 @@ function capture(){capturing=true;const cnt=$('#count');let n=3;cnt.style.displa
   const url=out.toDataURL('image/jpeg',.85);const shot={url,pose:pose[0],prod,score:$('#scoreT').textContent,t:Date.now()};mem.unshift(shot);if(mem.length>8)mem.length=8;saveShots();
   const f=$('#flash');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,120);running=false;setScore(+$('#scoreT').textContent.replace('%',''),'Photo saved to Shots',1);updDeal()},800)}
 const mem=store.get('shots',[]);
-function saveShots(){for(let n=mem.length;n>0;n--){try{localStorage.setItem('mirra_shots',JSON.stringify(mem.slice(0,n)));return}catch(e){}}}
+function saveShots(){try{localStorage.removeItem('mirra_shots')}catch(e){}
+ for(let n=mem.length;n>0;n--){try{localStorage.setItem('mirra_shots',JSON.stringify(mem.slice(0,n)));return}catch(e){}}}
 function shotName(s){const d=new Date(s.t),z=x=>String(x).padStart(2,'0');return `Mirra_${s.pose.replace(/[^A-Za-z0-9]+/g,'-')}_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.jpg`}
 async function shotFile(s){const b=await (await fetch(s.url)).blob();return new File([b],shotName(s),{type:'image/jpeg'})}
 function galNote(t){$('#galNote').textContent=t}

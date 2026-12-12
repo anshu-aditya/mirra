@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-**Result: 97 of 97 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode.
+**Result: 106 of 106 checks passed** · 12 Dec 2026 · headless Chromium (Playwright), phone (390×844) and desktop (1280×800) sizes, fake camera for camera mode.
 
 Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 
@@ -10,7 +10,7 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 
 | Check | Result | Detail |
 |---|:-:|---|
-| Home: clock shows time | ✅ | 11:51 AM |
+| Home: clock shows time | ✅ | 12:04 PM |
 | Home: greeting | ✅ |  |
 | Home: 4 calendar events | ✅ |  |
 | Home: 4-day forecast | ✅ |  |
@@ -44,10 +44,10 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | jacket: search animation visible | ✅ |  |
 | jacket: 5 poses listed | ✅ | 5 |
 | jacket / Collar pop: coached to match and auto-captured | ✅ | Photo saved to Shots 99% |
-| jacket / Over the shoulder: coached to match and auto-captured | ✅ | Photo saved to Shots 98% |
+| jacket / Over the shoulder: coached to match and auto-captured | ✅ | Photo saved to Shots 97% |
 | jacket / Open front: coached to match and auto-captured | ✅ | Photo saved to Shots 91% |
 | jacket / Wall lean: coached to match and auto-captured | ✅ | Photo saved to Shots 89% |
-| jacket / Zip up: coached to match and auto-captured | ✅ | Photo saved to Shots 92% |
+| jacket / Zip up: coached to match and auto-captured | ✅ | Photo saved to Shots 93% |
 | watch: search animation visible | ✅ |  |
 | watch: 5 poses listed | ✅ | 5 |
 | watch / Check the time: coached to match and auto-captured | ✅ | Photo saved to Shots 96% |
@@ -57,13 +57,13 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | watch / Wave hello: coached to match and auto-captured | ✅ | Photo saved to Shots 98% |
 | shades: search animation visible | ✅ |  |
 | shades: 5 poses listed | ✅ | 5 |
-| shades / Lower the shades: coached to match and auto-captured | ✅ | Photo saved to Shots 93% |
-| shades / Hands on hips: coached to match and auto-captured | ✅ | Photo saved to Shots 89% |
+| shades / Lower the shades: coached to match and auto-captured | ✅ | Photo saved to Shots 94% |
+| shades / Hands on hips: coached to match and auto-captured | ✅ | Photo saved to Shots 90% |
 | shades / Peace sign: coached to match and auto-captured | ✅ | Photo saved to Shots 98% |
-| shades / Look up: coached to match and auto-captured | ✅ | Photo saved to Shots 85% |
-| shades / Side glance: coached to match and auto-captured | ✅ | Photo saved to Shots 90% |
+| shades / Look up: coached to match and auto-captured | ✅ | Photo saved to Shots 86% |
+| shades / Side glance: coached to match and auto-captured | ✅ | Photo saved to Shots 89% |
 
-## Pose Coach: modes and inputs (10/10)
+## Pose Coach: modes, camera and inputs (16/16)
 
 | Check | Result | Detail |
 |---|:-:|---|
@@ -75,7 +75,13 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Step chip "1 Product" goes back | ✅ |  |
 | Camera: stream starts and pose model loads | ✅ | Tracking on. Match the reference and hold still, Mirra takes the photo by itself. |
 | Camera: asks to step back when no body found | ✅ | Step back so your whole body is in view |
+| Camera: stream live before switching | ✅ |  |
+| Regression: camera reconnects after "All poses" → new pose | ✅ | You · live |
+| Regression: camera reconnects after changing product | ✅ |  |
+| Camera: stream stops when leaving Shoot | ✅ |  |
+| Regression: camera reconnects after leaving and returning to Shoot | ✅ |  |
 | Photo check: runs pose model on upload, handles no body | ✅ | No full body found in this photo |
+| Photo mode falls back to demo person on a new pose | ✅ |  |
 | Back to demo person | ✅ |  |
 
 ## Pose generator (22/22)
@@ -120,15 +126,18 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Wardrobe: added item persists after reload | ✅ |  |
 | Wardrobe: delete item | ✅ |  |
 
-## Shots and saving (5/5)
+## Shots, saving and deleting (8/8)
 
 | Check | Result | Detail |
 |---|:-:|---|
 | Shots: gallery keeps last 8 | ✅ | 8 |
-| Shots: Save gives named JPEG | ✅ | Mirra_Sunny-Frame-Touch_2026-12-12_115538.jpg |
+| Shots: Save gives named JPEG | ✅ | Mirra_Sunny-Frame-Touch_2026-12-12_120923.jpg |
 | Shots: Save all exports every shot | ✅ | 8 files |
 | Shots: delete | ✅ |  |
 | Shots: persist after reload | ✅ |  |
+| Shots: all photos deleted | ✅ |  |
+| Regression: deleted photos stay deleted after refresh | ✅ |  |
+| Regression: photo storage cleared | ✅ |  |
 
 ## Layout and stability (3/3)
 
@@ -138,12 +147,18 @@ Re-run it yourself with [`tests/e2e_test.py`](../tests/e2e_test.py).
 | Phone layout: no horizontal overflow | ✅ |  |
 | No JavaScript errors | ✅ | [] |
 
+## Bugs fixed
+
+| Bug | Severity | Cause | Fix | Regression test |
+|---|---|---|---|---|
+| Camera stopped working after switching poses, while the screen still said "You · live" | Critical (demo blocker) | `stopLive()` stopped the stream, and starting the next pose never reconnected it | Starting any pose in Camera mode now reconnects the camera. Photo mode falls back to the demo person. | 4 checks: switching pose, switching product, leaving and returning to Shoot, stream stops when leaving |
+| Deleting the last photo, then refreshing, brought it back | Critical (privacy) | `saveShots()` skipped saving when the gallery was empty, so the old copy stayed in browser storage | Storage is cleared first, then the remaining shots are written | 3 checks: delete all, refresh, storage empty |
+| Pose generator gave the same pose for every vibe and level | Medium | Brief words outweighed the creator profile | Vibe carries more weight and is part of the variation | Generator checks report 5–7 distinct poses per product |
+
+Thanks to the reviewer who reported the first two at commit `000b73c`.
+
 ## What the automated test cannot cover
 
-- **Real pose accuracy on a person.** The camera test uses a fake video feed. It proves the camera starts and the pose model loads and runs, but the matching has to be tried by a real person in front of a real camera.
+- **Real pose accuracy on a person.** The camera test uses a fake video feed. It proves the camera starts, reconnects and stops correctly and that the pose model loads, but matching has to be tried by a real person.
 - **iOS share sheet.** Headless Chromium downloads files instead. On iPhone, Save opens the share sheet (Save to Files → iCloud Drive), which needs a manual check.
 - **Demo data.** Weather, calendar and body profile are sample values.
-
-## Issue found and fixed during testing
-
-- The pose generator gave the same pose for every vibe and experience level, because the brief's words outweighed the creator's profile. The vibe now carries more weight and is part of the variation, so it gives 5–7 different poses per product across vibes and levels.
